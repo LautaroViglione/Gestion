@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://www.flowable.org/processdef">
+
+    <process id="gestion_cursos" name="Gestion de Cursos" isExecutable="true">
+        <startEvent id="inicio" name="Inicio"/>
+
+        <sequenceFlow id="flujo_1" sourceRef="inicio" targetRef="verificar_extension"/>
+
+        <serviceTask id="verificar_extension"
+                     name="Verificar Extension JAR"
+                     flowable:class="ar.edu.unrc.gestion.flowable.PingDelegate"/>
+
+        <sequenceFlow id="flujo_2" sourceRef="verificar_extension" targetRef="evaluar_viabilidad_dmn"/>
+
+        <serviceTask id="evaluar_viabilidad_dmn"
+                     name="Evaluar Viabilidad Automatica (DMN)"
+                     flowable:type="dmn">
+            <extensionElements>
+                <flowable:field name="decisionTableReferenceKey">
+                    <flowable:string><![CDATA[viabilidad_curso]]></flowable:string>
+                </flowable:field>
+                <flowable:field name="decisionTaskThrowErrorOnNoHits">
+                    <flowable:string><![CDATA[false]]></flowable:string>
+                </flowable:field>
+            </extensionElements>
+        </serviceTask>
+
+        <sequenceFlow id="flujo_3" sourceRef="evaluar_viabilidad_dmn" targetRef="gateway_viabilidad"/>
+
+        <exclusiveGateway id="gateway_viabilidad" name="Es viable?"/>
+
+        <sequenceFlow id="flujo_no_viable" name="No viable" sourceRef="gateway_viabilidad" targetRef="fin_rechazado">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${!viable}]]></conditionExpression>
+        </sequenceFlow>
+
+        <sequenceFlow id="flujo_viable" name="Viable" sourceRef="gateway_viabilidad" targetRef="revisar_propuesta">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${viable}]]></conditionExpression>
+        </sequenceFlow>
+
+        <userTask id="revisar_propuesta"
+                  name="Revisar Propuesta Viable"
+                  flowable:candidateGroups="administracion"/>
+
+        <sequenceFlow id="flujo_4" sourceRef="revisar_propuesta" targetRef="armar_curso"/>
+
+        <userTask id="armar_curso"
+                  name="Armar Curso"
+                  flowable:candidateGroups="docentes"/>
+
+        <sequenceFlow id="flujo_5" sourceRef="armar_curso" targetRef="fin_aprobado"/>
+
+        <endEvent id="fin_rechazado" name="Fin Rechazado por Viabilidad"/>
+        <endEvent id="fin_aprobado" name="Fin Aprobado"/>
+    </process>
+</definitions>
