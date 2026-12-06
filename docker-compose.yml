@@ -33,6 +33,8 @@ services:
       FLOWABLE_COMMON_APP_IDM-ADMIN_PASSWORD: ${FLOWABLE_REST_CLAVE}
     ports:
       - "127.0.0.1:8080:8080"
+    volumes:
+      - ./motor-flowable/extensiones/target/flowable-extensiones-1.0.0.jar:/app/WEB-INF/lib/flowable-extensiones-1.0.0.jar
 
 volumes:
   postgres_data:
