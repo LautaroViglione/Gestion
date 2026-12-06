@@ -13,7 +13,7 @@ public class AuditoriaProcesoListener implements ExecutionListener {
     public void notify(DelegateExecution execution) {
         String eventName = execution.getEventName();
         String processId = execution.getProcessInstanceId();
-        String activityId = execution.getCurrentActivityId();
+        String activityId = execution.getCurrentActivityId() != null ? execution.getCurrentActivityId() : "proceso";
         String timestamp = Instant.now().toString();
 
         execution.setVariable("ultimo_evento_proceso", eventName + ":" + activityId);
@@ -21,5 +21,14 @@ public class AuditoriaProcesoListener implements ExecutionListener {
 
         LOGGER.info("[Gestion][Proceso] instancia={} evento={} actividad={} ts={}",
                 processId, eventName, activityId, timestamp);
+
+        NotificadorBackendClient.enviarEvento(
+                "proceso",
+                processId,
+                activityId,
+                eventName,
+                "sistema",
+                timestamp
+        );
     }
 }
