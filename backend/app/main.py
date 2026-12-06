@@ -1,5 +1,5 @@
+import json
 import logging
-from typing import Any
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel
 from app.database import verificar_conexion_bd
@@ -75,6 +75,10 @@ def cancelar_curso(process_instance_id: str):
 
 @app.post("/webhooks/flowable")
 async def recibir_webhook_flowable(request: Request):
-    payload: dict[str, Any] = await request.json()
+    raw_body = (await request.body()).decode("utf-8", errors="replace")
+    try:
+        payload = json.loads(raw_body, strict=False)
+    except Exception:
+        payload = {"raw": raw_body}
     logger.info("[Webhook Flowable] payload recibido: %s", payload)
     return {"recibido": True}
