@@ -1,0 +1,190 @@
+{
+  "total_casos": 10,
+  "total_eventos": 69,
+  "actividades_inicio": {
+    "inicio": 8,
+    "verificar_extension": 1,
+    "evaluar_viabilidad_dmn": 1
+  },
+  "actividades_fin": {
+    "redactar_acuerdo": 5,
+    "fin_rechazado": 1,
+    "revisar_propuesta": 1,
+    "fin_aprobado": 1,
+    "join_preparacion": 1,
+    "evaluar_viabilidad": 1
+  },
+  "variantes": [
+    {
+      "ruta": [
+        "inicio",
+        "verificar_extension",
+        "evaluar_viabilidad_dmn",
+        "gateway_viabilidad",
+        "redactar_acuerdo"
+      ],
+      "casos": 5
+    },
+    {
+      "ruta": [
+        "verificar_extension",
+        "inicio",
+        "evaluar_viabilidad_dmn",
+        "gateway_viabilidad",
+        "fin_rechazado"
+      ],
+      "casos": 1
+    },
+    {
+      "ruta": [
+        "inicio",
+        "verificar_extension",
+        "evaluar_viabilidad_dmn",
+        "gateway_viabilidad",
+        "revisar_propuesta"
+      ],
+      "casos": 1
+    },
+    {
+      "ruta": [
+        "evaluar_viabilidad_dmn",
+        "inicio",
+        "verificar_extension",
+        "gateway_viabilidad",
+        "redactar_acuerdo",
+        "firmar_acuerdo",
+        "gateway_acuerdo",
+        "subproceso_preparacion",
+        "evento_cancelar_curso",
+        "fork_preparacion",
+        "sub_inicio",
+        "preparar_programa_materiales",
+        "gestionar_logistica_inscripcion",
+        "join_preparacion",
+        "join_preparacion",
+        "sub_fin",
+        "fin_aprobado"
+      ],
+      "casos": 1
+    },
+    {
+      "ruta": [
+        "inicio",
+        "evaluar_viabilidad_dmn",
+        "verificar_extension",
+        "gateway_viabilidad",
+        "redactar_acuerdo",
+        "firmar_acuerdo",
+        "gateway_acuerdo",
+        "evento_cancelar_curso",
+        "sub_inicio",
+        "subproceso_preparacion",
+        "fork_preparacion",
+        "preparar_programa_materiales",
+        "gestionar_logistica_inscripcion",
+        "join_preparacion"
+      ],
+      "casos": 1
+    },
+    {
+      "ruta": [
+        "inicio",
+        "verificar_extension",
+        "evaluar_viabilidad"
+      ],
+      "casos": 1
+    }
+  ],
+  "cuellos_de_botella": [
+    {
+      "actividad": "subproceso_preparacion",
+      "ejecuciones": 1,
+      "promedio_ms": 760.0,
+      "max_ms": 760.0
+    },
+    {
+      "actividad": "evento_cancelar_curso",
+      "ejecuciones": 1,
+      "promedio_ms": 757.0,
+      "max_ms": 757.0
+    },
+    {
+      "actividad": "gestionar_logistica_inscripcion",
+      "ejecuciones": 1,
+      "promedio_ms": 744.0,
+      "max_ms": 744.0
+    },
+    {
+      "actividad": "firmar_acuerdo",
+      "ejecuciones": 2,
+      "promedio_ms": 713.0,
+      "max_ms": 781.0
+    },
+    {
+      "actividad": "redactar_acuerdo",
+      "ejecuciones": 2,
+      "promedio_ms": 452.0,
+      "max_ms": 453.0
+    },
+    {
+      "actividad": "preparar_programa_materiales",
+      "ejecuciones": 2,
+      "promedio_ms": 380.0,
+      "max_ms": 439.0
+    },
+    {
+      "actividad": "inicio",
+      "ejecuciones": 5,
+      "promedio_ms": 35.0,
+      "max_ms": 166.0
+    },
+    {
+      "actividad": "evaluar_viabilidad_dmn",
+      "ejecuciones": 9,
+      "promedio_ms": 17.56,
+      "max_ms": 80.0
+    },
+    {
+      "actividad": "sub_fin",
+      "ejecuciones": 1,
+      "promedio_ms": 2.0,
+      "max_ms": 2.0
+    },
+    {
+      "actividad": "verificar_extension",
+      "ejecuciones": 5,
+      "promedio_ms": 1.6,
+      "max_ms": 3.0
+    },
+    {
+      "actividad": "gateway_viabilidad",
+      "ejecuciones": 3,
+      "promedio_ms": 1.33,
+      "max_ms": 2.0
+    },
+    {
+      "actividad": "fin_rechazado",
+      "ejecuciones": 1,
+      "promedio_ms": 1.0,
+      "max_ms": 1.0
+    },
+    {
+      "actividad": "fork_preparacion",
+      "ejecuciones": 2,
+      "promedio_ms": 1.0,
+      "max_ms": 1.0
+    },
+    {
+      "actividad": "join_preparacion",
+      "ejecuciones": 1,
+      "promedio_ms": 1.0,
+      "max_ms": 1.0
+    }
+  ],
+  "carga_recursos": {
+    "docente_2": 3,
+    "jefe_admin": 2,
+    "admin_2": 1,
+    "docente_3": 1
+  }
+}
