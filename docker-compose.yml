@@ -24,6 +24,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
@@ -31,6 +33,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       FLOWABLE_COMMON_APP_IDM-ADMIN_USER: ${FLOWABLE_REST_USUARIO}
       FLOWABLE_COMMON_APP_IDM-ADMIN_PASSWORD: ${FLOWABLE_REST_CLAVE}
+      BACKEND_WEBHOOK_URL: ${BACKEND_WEBHOOK_URL:-http://host.docker.internal:8000/webhooks/flowable}
     ports:
       - "127.0.0.1:8080:8080"
     volumes:

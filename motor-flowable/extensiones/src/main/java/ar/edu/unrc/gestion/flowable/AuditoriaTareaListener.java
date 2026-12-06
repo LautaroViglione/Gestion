@@ -23,5 +23,14 @@ public class AuditoriaTareaListener implements TaskListener {
 
         LOGGER.info("[Gestion][Tarea] instancia={} tarea={} id={} evento={} usuario={} ts={}",
                 processId, taskKey, taskId, eventName, assignee, timestamp);
+
+        NotificadorBackendClient.enviarEvento(
+                "tarea",
+                processId,
+                taskKey,
+                eventName,
+                assignee,
+                timestamp
+        );
     }
 }
