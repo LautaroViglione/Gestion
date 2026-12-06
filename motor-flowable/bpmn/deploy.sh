@@ -7,23 +7,39 @@ if [ -f ".env" ]; then
   set +a
 fi
 
-FLOWABLE_URL="${FLOWABLE_REST_URL:-http://localhost:8080/flowable-ui/process-api}"
+BASE_URL="${FLOWABLE_BASE_URL:-http://localhost:8080/flowable-ui}"
+PROCESS_API="${FLOWABLE_REST_URL:-$BASE_URL/process-api}"
+DMN_API="$BASE_URL/dmn-api"
 ADMIN_USER="${FLOWABLE_REST_USUARIO:-admin}"
 ADMIN_PASS="${FLOWABLE_REST_CLAVE:-test}"
+
+DMN_FILE="motor-flowable/dmn/viabilidad_curso.dmn"
 BPMN_FILE="motor-flowable/bpmn/gestion_cursos.bpmn20.xml"
 
-echo "Desplegando $BPMN_FILE en $FLOWABLE_URL..."
-HTTP_CODE=$(curl -s -o /tmp/flowable_deploy.json -w "%{http_code}" \
+echo "1. Desplegando DMN ($DMN_FILE)..."
+CODE_DMN=$(curl -s -o /tmp/flowable_deploy_dmn.json -w "%{http_code}" \
+  -u "$ADMIN_USER:$ADMIN_PASS" \
+  -F "file=@$DMN_FILE" \
+  "$DMN_API/dmn-repository/deployments")
+
+if [ "$CODE_DMN" = "201" ]; then
+  echo "   OK DMN (HTTP 201)"
+else
+  echo "   ERROR DMN (HTTP $CODE_DMN):"
+  cat /tmp/flowable_deploy_dmn.json
+  exit 1
+fi
+
+echo "2. Desplegando BPMN ($BPMN_FILE)..."
+CODE_BPMN=$(curl -s -o /tmp/flowable_deploy_bpmn.json -w "%{http_code}" \
   -u "$ADMIN_USER:$ADMIN_PASS" \
   -F "file=@$BPMN_FILE" \
-  "$FLOWABLE_URL/repository/deployments")
+  "$PROCESS_API/repository/deployments")
 
-if [ "$HTTP_CODE" = "201" ]; then
-  echo "OK (HTTP 201): Despliegue exitoso."
-  cat /tmp/flowable_deploy.json
-  echo ""
+if [ "$CODE_BPMN" = "201" ]; then
+  echo "   OK BPMN (HTTP 201)"
 else
-  echo "ERROR (HTTP $HTTP_CODE):"
-  cat /tmp/flowable_deploy.json
+  echo "   ERROR BPMN (HTTP $CODE_BPMN):"
+  cat /tmp/flowable_deploy_bpmn.json
   exit 1
 fi
