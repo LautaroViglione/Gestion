@@ -6,6 +6,8 @@
              expressionLanguage="http://www.w3.org/1999/XPath"
              targetNamespace="http://www.flowable.org/processdef">
 
+    <message id="msg_cancelar_curso" name="cancelar_curso"/>
+
     <process id="gestion_cursos" name="Gestion de Cursos" isExecutable="true">
         <startEvent id="inicio" name="Inicio"/>
 
@@ -61,33 +63,91 @@
             <conditionExpression xsi:type="tFormalExpression"><![CDATA[${!acuerdo_aprobado}]]></conditionExpression>
         </sequenceFlow>
 
-        <sequenceFlow id="flujo_acuerdo_si" name="Acuerdo aprobado" sourceRef="gateway_acuerdo" targetRef="fork_preparacion">
+        <sequenceFlow id="flujo_acuerdo_si" name="Acuerdo aprobado" sourceRef="gateway_acuerdo" targetRef="subproceso_preparacion">
             <conditionExpression xsi:type="tFormalExpression"><![CDATA[${acuerdo_aprobado}]]></conditionExpression>
         </sequenceFlow>
 
-        <!-- Etapa 2: Preparacion paralela (docentes + administracion) -->
-        <parallelGateway id="fork_preparacion" name="Inicio Preparacion Paralela"/>
+        <!-- Etapa 2: Subproceso de Preparacion Paralela con Compensacion -->
+        <subProcess id="subproceso_preparacion" name="Preparacion del Curso">
+            <startEvent id="sub_inicio" name="Inicio Preparacion"/>
 
-        <sequenceFlow id="flujo_prep_docentes" sourceRef="fork_preparacion" targetRef="preparar_programa_materiales"/>
-        <sequenceFlow id="flujo_prep_admin" sourceRef="fork_preparacion" targetRef="gestionar_logistica_inscripcion"/>
+            <sequenceFlow id="sub_flujo_1" sourceRef="sub_inicio" targetRef="fork_preparacion"/>
 
-        <userTask id="preparar_programa_materiales"
-                  name="Preparar Programa y Materiales"
-                  flowable:candidateGroups="docentes"/>
+            <parallelGateway id="fork_preparacion" name="Inicio Preparacion Paralela"/>
 
-        <userTask id="gestionar_logistica_inscripcion"
-                  name="Gestionar Logistica e Inscripcion"
-                  flowable:candidateGroups="administracion"/>
+            <sequenceFlow id="flujo_prep_docentes" sourceRef="fork_preparacion" targetRef="preparar_programa_materiales"/>
+            <sequenceFlow id="flujo_prep_admin" sourceRef="fork_preparacion" targetRef="gestionar_logistica_inscripcion"/>
 
-        <sequenceFlow id="flujo_join_docentes" sourceRef="preparar_programa_materiales" targetRef="join_preparacion"/>
-        <sequenceFlow id="flujo_join_admin" sourceRef="gestionar_logistica_inscripcion" targetRef="join_preparacion"/>
+            <userTask id="preparar_programa_materiales"
+                      name="Preparar Programa y Materiales"
+                      flowable:candidateGroups="docentes"/>
 
-        <parallelGateway id="join_preparacion" name="Fin Preparacion Paralela"/>
+            <boundaryEvent id="boundary_comp_docentes"
+                           attachedToRef="preparar_programa_materiales"
+                           cancelActivity="false">
+                <compensateEventDefinition/>
+            </boundaryEvent>
 
-        <sequenceFlow id="flujo_fin" sourceRef="join_preparacion" targetRef="fin_aprobado"/>
+            <userTask id="compensar_programa_materiales"
+                      name="Archivar Materiales Cancelados"
+                      isForCompensation="true"
+                      flowable:candidateGroups="docentes"/>
+
+            <userTask id="gestionar_logistica_inscripcion"
+                      name="Gestionar Logistica e Inscripcion"
+                      flowable:candidateGroups="administracion"/>
+
+            <boundaryEvent id="boundary_comp_admin"
+                           attachedToRef="gestionar_logistica_inscripcion"
+                           cancelActivity="false">
+                <compensateEventDefinition/>
+            </boundaryEvent>
+
+            <userTask id="compensar_logistica_inscripcion"
+                      name="Notificar Baja y Liberar Aula"
+                      isForCompensation="true"
+                      flowable:candidateGroups="administracion"/>
+
+            <sequenceFlow id="flujo_join_docentes" sourceRef="preparar_programa_materiales" targetRef="join_preparacion"/>
+            <sequenceFlow id="flujo_join_admin" sourceRef="gestionar_logistica_inscripcion" targetRef="join_preparacion"/>
+
+            <parallelGateway id="join_preparacion" name="Fin Preparacion Paralela"/>
+
+            <sequenceFlow id="sub_flujo_fin" sourceRef="join_preparacion" targetRef="sub_fin"/>
+
+            <endEvent id="sub_fin" name="Fin Preparacion"/>
+
+            <association id="asoc_comp_docentes"
+                         associationDirection="One"
+                         sourceRef="boundary_comp_docentes"
+                         targetRef="compensar_programa_materiales"/>
+            <association id="asoc_comp_admin"
+                         associationDirection="One"
+                         sourceRef="boundary_comp_admin"
+                         targetRef="compensar_logistica_inscripcion"/>
+        </subProcess>
+
+        <!-- Evento limite de cancelacion sobre el subproceso -->
+        <boundaryEvent id="evento_cancelar_curso"
+                       name="Cancelar Curso"
+                       attachedToRef="subproceso_preparacion"
+                       cancelActivity="true">
+            <messageEventDefinition messageRef="msg_cancelar_curso"/>
+        </boundaryEvent>
+
+        <sequenceFlow id="flujo_cancelacion" sourceRef="evento_cancelar_curso" targetRef="ejecutar_compensacion"/>
+
+        <intermediateThrowEvent id="ejecutar_compensacion" name="Disparar Compensacion">
+            <compensateEventDefinition/>
+        </intermediateThrowEvent>
+
+        <sequenceFlow id="flujo_post_compensacion" sourceRef="ejecutar_compensacion" targetRef="fin_cancelado"/>
+
+        <sequenceFlow id="flujo_fin" sourceRef="subproceso_preparacion" targetRef="fin_aprobado"/>
 
         <endEvent id="fin_rechazado" name="Fin Rechazado por Viabilidad"/>
         <endEvent id="fin_acuerdo_rechazado" name="Fin Acuerdo Rechazado"/>
+        <endEvent id="fin_cancelado" name="Fin Curso Cancelado"/>
         <endEvent id="fin_aprobado" name="Fin Curso Aprobado y Preparado"/>
     </process>
 </definitions>
