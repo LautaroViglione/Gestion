@@ -1,0 +1,34 @@
+case:concept:name,concept:name,activity_label,activity_type,org:resource,time:timestamp,end_timestamp,duration_ms
+23f8159a-f1bd-11f1-9f23-524f96fb6e7b,inicio,Inicio,startEvent,sistema,2026-12-06 21:36:47.979000+00:00,2026-12-06 21:36:47.983000+00:00,4
+23f8159a-f1bd-11f1-9f23-524f96fb6e7b,verificar_extension,Verificar Extension JAR,serviceTask,sistema,2026-12-06 21:36:47.984000+00:00,2026-12-06 21:36:47.986000+00:00,2
+23f8159a-f1bd-11f1-9f23-524f96fb6e7b,evaluar_viabilidad_dmn,Evaluar Viabilidad Automatica (DMN),serviceTask,sistema,2026-12-06 21:36:47.986000+00:00,2026-12-06 21:36:48.019000+00:00,33
+23f8159a-f1bd-11f1-9f23-524f96fb6e7b,gateway_viabilidad,Es viable?,exclusiveGateway,sistema,2026-12-06 21:36:48.019000+00:00,2026-12-06 21:36:48.020000+00:00,1
+23f8159a-f1bd-11f1-9f23-524f96fb6e7b,redactar_acuerdo,Redactar Acuerdo con Empresa,userTask,sistema,2026-12-06 21:36:48.021000+00:00,2026-12-06 21:36:48.021000+00:00,0
+2d06b08a-f1ba-11f1-982f-36ce7655ee41,inicio,Inicio,startEvent,sistema,2026-12-06 21:15:34.683000+00:00,2026-12-06 21:15:34.683000+00:00,0
+2d06b08a-f1ba-11f1-982f-36ce7655ee41,verificar_extension,Verificar Extension JAR,serviceTask,sistema,2026-12-06 21:15:34.683000+00:00,2026-12-06 21:15:34.683000+00:00,0
+2d06b08a-f1ba-11f1-982f-36ce7655ee41,evaluar_viabilidad_dmn,Evaluar Viabilidad Automatica (DMN),serviceTask,sistema,2026-12-06 21:15:34.683000+00:00,2026-12-06 21:15:34.707000+00:00,24
+2d06b08a-f1ba-11f1-982f-36ce7655ee41,gateway_viabilidad,Es viable?,exclusiveGateway,sistema,2026-12-06 21:15:34.707000+00:00,2026-12-06 21:15:34.708000+00:00,1
+2d06b08a-f1ba-11f1-982f-36ce7655ee41,fin_rechazado,Fin Rechazado por Viabilidad,endEvent,sistema,2026-12-06 21:15:34.708000+00:00,2026-12-06 21:15:34.709000+00:00,1
+2d15569c-f1ba-11f1-982f-36ce7655ee41,inicio,Inicio,startEvent,sistema,2026-12-06 21:15:34.778000+00:00,2026-12-06 21:15:34.778000+00:00,0
+2d15569c-f1ba-11f1-982f-36ce7655ee41,verificar_extension,Verificar Extension JAR,serviceTask,sistema,2026-12-06 21:15:34.778000+00:00,2026-12-06 21:15:34.779000+00:00,1
+2d15569c-f1ba-11f1-982f-36ce7655ee41,evaluar_viabilidad_dmn,Evaluar Viabilidad Automatica (DMN),serviceTask,sistema,2026-12-06 21:15:34.779000+00:00,2026-12-06 21:15:34.781000+00:00,2
+2d15569c-f1ba-11f1-982f-36ce7655ee41,gateway_viabilidad,Es viable?,exclusiveGateway,sistema,2026-12-06 21:15:34.781000+00:00,2026-12-06 21:15:34.781000+00:00,0
+2d15569c-f1ba-11f1-982f-36ce7655ee41,revisar_propuesta,Revisar Propuesta Viable,userTask,sistema,2026-12-06 21:15:34.781000+00:00,2026-12-06 21:15:34.781000+00:00,0
+85d83230-f1bc-11f1-982f-36ce7655ee41,inicio,Inicio,startEvent,sistema,2026-12-06 21:32:22.689000+00:00,2026-12-06 21:32:22.689000+00:00,0
+85d83230-f1bc-11f1-982f-36ce7655ee41,verificar_extension,Verificar Extension JAR,serviceTask,sistema,2026-12-06 21:32:22.689000+00:00,2026-12-06 21:32:22.689000+00:00,0
+85d83230-f1bc-11f1-982f-36ce7655ee41,evaluar_viabilidad_dmn,Evaluar Viabilidad Automatica (DMN),serviceTask,sistema,2026-12-06 21:32:22.689000+00:00,2026-12-06 21:32:22.693000+00:00,4
+85d83230-f1bc-11f1-982f-36ce7655ee41,gateway_viabilidad,Es viable?,exclusiveGateway,sistema,2026-12-06 21:32:22.693000+00:00,2026-12-06 21:32:22.693000+00:00,0
+85d83230-f1bc-11f1-982f-36ce7655ee41,redactar_acuerdo,Redactar Acuerdo con Empresa,userTask,sistema,2026-12-06 21:32:22.693000+00:00,2026-12-06 21:32:22.693000+00:00,0
+9b2cbcd5-f1b9-11f1-982f-36ce7655ee41,inicio,Inicio,startEvent,sistema,2026-12-06 21:11:29.985000+00:00,2026-12-06 21:11:29.988000+00:00,3
+9b2cbcd5-f1b9-11f1-982f-36ce7655ee41,verificar_extension,Verificar Extension JAR,serviceTask,sistema,2026-12-06 21:11:29.989000+00:00,2026-12-06 21:11:29.992000+00:00,3
+9b2cbcd5-f1b9-11f1-982f-36ce7655ee41,evaluar_viabilidad,Evaluar Viabilidad,userTask,sistema,2026-12-06 21:11:29.992000+00:00,2026-12-06 21:11:29.992000+00:00,0
+e4ab2422-f1bd-11f1-8a42-4e2a8795d0bd,inicio,Inicio,startEvent,sistema,2026-12-06 21:42:11.275000+00:00,2026-12-06 21:42:11.441000+00:00,166
+e4ab2422-f1bd-11f1-8a42-4e2a8795d0bd,verificar_extension,Verificar Extension JAR,serviceTask,sistema,2026-12-06 21:42:11.442000+00:00,2026-12-06 21:42:11.443000+00:00,1
+e4ab2422-f1bd-11f1-8a42-4e2a8795d0bd,evaluar_viabilidad_dmn,Evaluar Viabilidad Automatica (DMN),serviceTask,sistema,2026-12-06 21:42:11.444000+00:00,2026-12-06 21:42:11.524000+00:00,80
+e4ab2422-f1bd-11f1-8a42-4e2a8795d0bd,gateway_viabilidad,Es viable?,exclusiveGateway,sistema,2026-12-06 21:42:11.524000+00:00,2026-12-06 21:42:11.526000+00:00,2
+e4ab2422-f1bd-11f1-8a42-4e2a8795d0bd,redactar_acuerdo,Redactar Acuerdo con Empresa,userTask,sistema,2026-12-06 21:42:11.526000+00:00,2026-12-06 21:42:11.526000+00:00,0
+ed4aa836-f1ba-11f1-982f-36ce7655ee41,inicio,Inicio,startEvent,sistema,2026-12-06 21:20:57.251000+00:00,2026-12-06 21:20:57.251000+00:00,0
+ed4aa836-f1ba-11f1-982f-36ce7655ee41,verificar_extension,Verificar Extension JAR,serviceTask,sistema,2026-12-06 21:20:57.251000+00:00,2026-12-06 21:20:57.252000+00:00,1
+ed4aa836-f1ba-11f1-982f-36ce7655ee41,evaluar_viabilidad_dmn,Evaluar Viabilidad Automatica (DMN),serviceTask,sistema,2026-12-06 21:20:57.253000+00:00,2026-12-06 21:20:57.257000+00:00,4
+ed4aa836-f1ba-11f1-982f-36ce7655ee41,gateway_viabilidad,Es viable?,exclusiveGateway,sistema,2026-12-06 21:20:57.257000+00:00,2026-12-06 21:20:57.257000+00:00,0
+ed4aa836-f1ba-11f1-982f-36ce7655ee41,redactar_acuerdo,Redactar Acuerdo con Empresa,userTask,sistema,2026-12-06 21:20:57.258000+00:00,2026-12-06 21:20:57.258000+00:00,0
