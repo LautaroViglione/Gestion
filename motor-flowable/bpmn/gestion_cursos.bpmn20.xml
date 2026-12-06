@@ -38,23 +38,56 @@
             <conditionExpression xsi:type="tFormalExpression"><![CDATA[${!viable}]]></conditionExpression>
         </sequenceFlow>
 
-        <sequenceFlow id="flujo_viable" name="Viable" sourceRef="gateway_viabilidad" targetRef="revisar_propuesta">
+        <sequenceFlow id="flujo_viable" name="Viable" sourceRef="gateway_viabilidad" targetRef="redactar_acuerdo">
             <conditionExpression xsi:type="tFormalExpression"><![CDATA[${viable}]]></conditionExpression>
         </sequenceFlow>
 
-        <userTask id="revisar_propuesta"
-                  name="Revisar Propuesta Viable"
+        <!-- Etapa 1: Acuerdo y firma -->
+        <userTask id="redactar_acuerdo"
+                  name="Redactar Acuerdo con Empresa"
                   flowable:candidateGroups="administracion"/>
 
-        <sequenceFlow id="flujo_4" sourceRef="revisar_propuesta" targetRef="armar_curso"/>
+        <sequenceFlow id="flujo_4" sourceRef="redactar_acuerdo" targetRef="firmar_acuerdo"/>
 
-        <userTask id="armar_curso"
-                  name="Armar Curso"
+        <userTask id="firmar_acuerdo"
+                  name="Revisar y Firmar Acuerdo"
                   flowable:candidateGroups="docentes"/>
 
-        <sequenceFlow id="flujo_5" sourceRef="armar_curso" targetRef="fin_aprobado"/>
+        <sequenceFlow id="flujo_5" sourceRef="firmar_acuerdo" targetRef="gateway_acuerdo"/>
+
+        <exclusiveGateway id="gateway_acuerdo" name="Acuerdo firmado?"/>
+
+        <sequenceFlow id="flujo_acuerdo_no" name="Acuerdo rechazado" sourceRef="gateway_acuerdo" targetRef="fin_acuerdo_rechazado">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${!acuerdo_aprobado}]]></conditionExpression>
+        </sequenceFlow>
+
+        <sequenceFlow id="flujo_acuerdo_si" name="Acuerdo aprobado" sourceRef="gateway_acuerdo" targetRef="fork_preparacion">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${acuerdo_aprobado}]]></conditionExpression>
+        </sequenceFlow>
+
+        <!-- Etapa 2: Preparacion paralela (docentes + administracion) -->
+        <parallelGateway id="fork_preparacion" name="Inicio Preparacion Paralela"/>
+
+        <sequenceFlow id="flujo_prep_docentes" sourceRef="fork_preparacion" targetRef="preparar_programa_materiales"/>
+        <sequenceFlow id="flujo_prep_admin" sourceRef="fork_preparacion" targetRef="gestionar_logistica_inscripcion"/>
+
+        <userTask id="preparar_programa_materiales"
+                  name="Preparar Programa y Materiales"
+                  flowable:candidateGroups="docentes"/>
+
+        <userTask id="gestionar_logistica_inscripcion"
+                  name="Gestionar Logistica e Inscripcion"
+                  flowable:candidateGroups="administracion"/>
+
+        <sequenceFlow id="flujo_join_docentes" sourceRef="preparar_programa_materiales" targetRef="join_preparacion"/>
+        <sequenceFlow id="flujo_join_admin" sourceRef="gestionar_logistica_inscripcion" targetRef="join_preparacion"/>
+
+        <parallelGateway id="join_preparacion" name="Fin Preparacion Paralela"/>
+
+        <sequenceFlow id="flujo_fin" sourceRef="join_preparacion" targetRef="fin_aprobado"/>
 
         <endEvent id="fin_rechazado" name="Fin Rechazado por Viabilidad"/>
-        <endEvent id="fin_aprobado" name="Fin Aprobado"/>
+        <endEvent id="fin_acuerdo_rechazado" name="Fin Acuerdo Rechazado"/>
+        <endEvent id="fin_aprobado" name="Fin Curso Aprobado y Preparado"/>
     </process>
 </definitions>
