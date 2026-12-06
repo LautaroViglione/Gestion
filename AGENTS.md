@@ -45,5 +45,6 @@
 4. Reportá: qué cambiaste (lista de archivos), cómo probarlo, qué NO hiciste, dudas abiertas.
 
 ## Git
-- Una rama por ticket (`feat/Txx-descripcion`). No commitees ni hagas push a `main`/`dev` sin que yo lo pida.
-- Commits chicos, con el ID del ticket en el mensaje.
+
+- Cada integrante trabaja directamente sobre su rama personal (por ejemplo, `Lautaro`). No commitees ni hagas push directo a `main` o `dev`.
+
