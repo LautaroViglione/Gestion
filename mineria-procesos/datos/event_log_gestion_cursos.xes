@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <log xes.version="1849-2016" xes.features="nested-attributes" xmlns="http://www.xes-standard.org/">
 	<extension name="Concept" prefix="concept" uri="http://www.xes-standard.org/concept.xesext" />
-	<extension name="Time" prefix="time" uri="http://www.xes-standard.org/time.xesext" />
 	<extension name="Organizational" prefix="org" uri="http://www.xes-standard.org/org.xesext" />
+	<extension name="Time" prefix="time" uri="http://www.xes-standard.org/time.xesext" />
 	<string key="origin" value="csv" />
 	<trace>
 		<string key="concept:name" value="23f8159a-f1bd-11f1-9f23-524f96fb6e7b" />
@@ -65,9 +65,9 @@
 	<trace>
 		<string key="concept:name" value="2d06b08a-f1ba-11f1-982f-36ce7655ee41" />
 		<event>
-			<string key="concept:name" value="inicio" />
-			<string key="activity_label" value="Inicio" />
-			<string key="activity_type" value="startEvent" />
+			<string key="concept:name" value="verificar_extension" />
+			<string key="activity_label" value="Verificar Extension JAR" />
+			<string key="activity_type" value="serviceTask" />
 			<string key="org:resource" value="sistema" />
 			<date key="time:timestamp" value="2026-12-06T21:15:34.683000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:15:34.683000+00:00" />
@@ -76,9 +76,9 @@
 			<int key="@@case_index" value="1" />
 		</event>
 		<event>
-			<string key="concept:name" value="verificar_extension" />
-			<string key="activity_label" value="Verificar Extension JAR" />
-			<string key="activity_type" value="serviceTask" />
+			<string key="concept:name" value="inicio" />
+			<string key="activity_label" value="Inicio" />
+			<string key="activity_type" value="startEvent" />
 			<string key="org:resource" value="sistema" />
 			<date key="time:timestamp" value="2026-12-06T21:15:34.683000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:15:34.683000+00:00" />
@@ -179,15 +179,15 @@
 		</event>
 	</trace>
 	<trace>
-		<string key="concept:name" value="85d83230-f1bc-11f1-982f-36ce7655ee41" />
+		<string key="concept:name" value="6b9caa2a-f1c0-11f1-8a42-4e2a8795d0bd" />
 		<event>
 			<string key="concept:name" value="inicio" />
 			<string key="activity_label" value="Inicio" />
 			<string key="activity_type" value="startEvent" />
 			<string key="org:resource" value="sistema" />
-			<date key="time:timestamp" value="2026-12-06T21:32:22.689000+00:00" />
-			<date key="end_timestamp" value="2026-12-06T21:32:22.689000+00:00" />
-			<int key="duration_ms" value="0" />
+			<date key="time:timestamp" value="2026-12-06T22:00:16.665000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:00:16.666000+00:00" />
+			<int key="duration_ms" value="1" />
 			<int key="@@index" value="15" />
 			<int key="@@case_index" value="3" />
 		</event>
@@ -196,8 +196,8 @@
 			<string key="activity_label" value="Verificar Extension JAR" />
 			<string key="activity_type" value="serviceTask" />
 			<string key="org:resource" value="sistema" />
-			<date key="time:timestamp" value="2026-12-06T21:32:22.689000+00:00" />
-			<date key="end_timestamp" value="2026-12-06T21:32:22.689000+00:00" />
+			<date key="time:timestamp" value="2026-12-06T22:00:16.666000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:00:16.666000+00:00" />
 			<int key="duration_ms" value="0" />
 			<int key="@@index" value="16" />
 			<int key="@@case_index" value="3" />
@@ -207,9 +207,9 @@
 			<string key="activity_label" value="Evaluar Viabilidad Automatica (DMN)" />
 			<string key="activity_type" value="serviceTask" />
 			<string key="org:resource" value="sistema" />
-			<date key="time:timestamp" value="2026-12-06T21:32:22.689000+00:00" />
-			<date key="end_timestamp" value="2026-12-06T21:32:22.693000+00:00" />
-			<int key="duration_ms" value="4" />
+			<date key="time:timestamp" value="2026-12-06T22:00:16.667000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:00:16.672000+00:00" />
+			<int key="duration_ms" value="5" />
 			<int key="@@index" value="17" />
 			<int key="@@case_index" value="3" />
 		</event>
@@ -218,8 +218,8 @@
 			<string key="activity_label" value="Es viable?" />
 			<string key="activity_type" value="exclusiveGateway" />
 			<string key="org:resource" value="sistema" />
-			<date key="time:timestamp" value="2026-12-06T21:32:22.693000+00:00" />
-			<date key="end_timestamp" value="2026-12-06T21:32:22.693000+00:00" />
+			<date key="time:timestamp" value="2026-12-06T22:00:16.672000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:00:16.672000+00:00" />
 			<int key="duration_ms" value="0" />
 			<int key="@@index" value="18" />
 			<int key="@@case_index" value="3" />
@@ -229,11 +229,416 @@
 			<string key="activity_label" value="Redactar Acuerdo con Empresa" />
 			<string key="activity_type" value="userTask" />
 			<string key="org:resource" value="sistema" />
-			<date key="time:timestamp" value="2026-12-06T21:32:22.693000+00:00" />
-			<date key="end_timestamp" value="2026-12-06T21:32:22.693000+00:00" />
+			<date key="time:timestamp" value="2026-12-06T22:00:16.672000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:00:16.672000+00:00" />
 			<int key="duration_ms" value="0" />
 			<int key="@@index" value="19" />
 			<int key="@@case_index" value="3" />
+		</event>
+	</trace>
+	<trace>
+		<string key="concept:name" value="85d83230-f1bc-11f1-982f-36ce7655ee41" />
+		<event>
+			<string key="concept:name" value="inicio" />
+			<string key="activity_label" value="Inicio" />
+			<string key="activity_type" value="startEvent" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T21:32:22.689000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T21:32:22.689000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="20" />
+			<int key="@@case_index" value="4" />
+		</event>
+		<event>
+			<string key="concept:name" value="verificar_extension" />
+			<string key="activity_label" value="Verificar Extension JAR" />
+			<string key="activity_type" value="serviceTask" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T21:32:22.689000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T21:32:22.689000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="21" />
+			<int key="@@case_index" value="4" />
+		</event>
+		<event>
+			<string key="concept:name" value="evaluar_viabilidad_dmn" />
+			<string key="activity_label" value="Evaluar Viabilidad Automatica (DMN)" />
+			<string key="activity_type" value="serviceTask" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T21:32:22.689000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T21:32:22.693000+00:00" />
+			<int key="duration_ms" value="4" />
+			<int key="@@index" value="22" />
+			<int key="@@case_index" value="4" />
+		</event>
+		<event>
+			<string key="concept:name" value="gateway_viabilidad" />
+			<string key="activity_label" value="Es viable?" />
+			<string key="activity_type" value="exclusiveGateway" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T21:32:22.693000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T21:32:22.693000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="23" />
+			<int key="@@case_index" value="4" />
+		</event>
+		<event>
+			<string key="concept:name" value="redactar_acuerdo" />
+			<string key="activity_label" value="Redactar Acuerdo con Empresa" />
+			<string key="activity_type" value="userTask" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T21:32:22.693000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T21:32:22.693000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="24" />
+			<int key="@@case_index" value="4" />
+		</event>
+	</trace>
+	<trace>
+		<string key="concept:name" value="89657b64-f1c0-11f1-8a42-4e2a8795d0bd" />
+		<event>
+			<string key="concept:name" value="evaluar_viabilidad_dmn" />
+			<string key="activity_label" value="Evaluar Viabilidad Automatica (DMN)" />
+			<string key="activity_type" value="serviceTask" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:06.635000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:06.638000+00:00" />
+			<int key="duration_ms" value="3" />
+			<int key="@@index" value="25" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="inicio" />
+			<string key="activity_label" value="Inicio" />
+			<string key="activity_type" value="startEvent" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:06.635000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:06.635000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="26" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="verificar_extension" />
+			<string key="activity_label" value="Verificar Extension JAR" />
+			<string key="activity_type" value="serviceTask" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:06.635000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:06.635000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="27" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="gateway_viabilidad" />
+			<string key="activity_label" value="Es viable?" />
+			<string key="activity_type" value="exclusiveGateway" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:06.639000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:06.639000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="28" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="redactar_acuerdo" />
+			<string key="activity_label" value="Redactar Acuerdo con Empresa" />
+			<string key="activity_type" value="userTask" />
+			<string key="org:resource" value="jefe_admin" />
+			<date key="time:timestamp" value="2026-12-06T22:01:06.639000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:07.092000+00:00" />
+			<int key="duration_ms" value="453" />
+			<int key="@@index" value="29" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="firmar_acuerdo" />
+			<string key="activity_label" value="Revisar y Firmar Acuerdo" />
+			<string key="activity_type" value="userTask" />
+			<string key="org:resource" value="docente_2" />
+			<date key="time:timestamp" value="2026-12-06T22:01:07.092000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:07.873000+00:00" />
+			<int key="duration_ms" value="781" />
+			<int key="@@index" value="30" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="gateway_acuerdo" />
+			<string key="activity_label" value="Acuerdo firmado?" />
+			<string key="activity_type" value="exclusiveGateway" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:07.875000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:07.875000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="31" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="subproceso_preparacion" />
+			<string key="activity_label" value="Preparacion del Curso" />
+			<string key="activity_type" value="subProcess" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:07.876000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:08.636000+00:00" />
+			<int key="duration_ms" value="760" />
+			<int key="@@index" value="32" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="evento_cancelar_curso" />
+			<string key="activity_label" value="Cancelar Curso" />
+			<string key="activity_type" value="boundaryEvent" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:07.877000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:08.634000+00:00" />
+			<int key="duration_ms" value="757" />
+			<int key="@@index" value="33" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="fork_preparacion" />
+			<string key="activity_label" value="Inicio Preparacion Paralela" />
+			<string key="activity_type" value="parallelGateway" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:07.878000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:07.879000+00:00" />
+			<int key="duration_ms" value="1" />
+			<int key="@@index" value="34" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="sub_inicio" />
+			<string key="activity_label" value="Inicio Preparacion" />
+			<string key="activity_type" value="startEvent" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:07.878000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:07.878000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="35" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="preparar_programa_materiales" />
+			<string key="activity_label" value="Preparar Programa y Materiales" />
+			<string key="activity_type" value="userTask" />
+			<string key="org:resource" value="docente_2" />
+			<date key="time:timestamp" value="2026-12-06T22:01:07.879000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:08.318000+00:00" />
+			<int key="duration_ms" value="439" />
+			<int key="@@index" value="36" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="gestionar_logistica_inscripcion" />
+			<string key="activity_label" value="Gestionar Logistica e Inscripcion" />
+			<string key="activity_type" value="userTask" />
+			<string key="org:resource" value="admin_2" />
+			<date key="time:timestamp" value="2026-12-06T22:01:07.880000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:08.624000+00:00" />
+			<int key="duration_ms" value="744" />
+			<int key="@@index" value="37" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="join_preparacion" />
+			<string key="activity_label" value="Fin Preparacion Paralela" />
+			<string key="activity_type" value="parallelGateway" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:08.318000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:08.319000+00:00" />
+			<int key="duration_ms" value="1" />
+			<int key="@@index" value="38" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="join_preparacion" />
+			<string key="activity_label" value="Fin Preparacion Paralela" />
+			<string key="activity_type" value="parallelGateway" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:08.626000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:08.626000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="39" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="sub_fin" />
+			<string key="activity_label" value="Fin Preparacion" />
+			<string key="activity_type" value="endEvent" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:08.627000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:08.629000+00:00" />
+			<int key="duration_ms" value="2" />
+			<int key="@@index" value="40" />
+			<int key="@@case_index" value="5" />
+		</event>
+		<event>
+			<string key="concept:name" value="fin_aprobado" />
+			<string key="activity_label" value="Fin Curso Aprobado y Preparado" />
+			<string key="activity_type" value="endEvent" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:08.636000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:08.636000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="41" />
+			<int key="@@case_index" value="5" />
+		</event>
+	</trace>
+	<trace>
+		<string key="concept:name" value="8a9ebe08-f1c0-11f1-8a42-4e2a8795d0bd" />
+		<event>
+			<string key="concept:name" value="inicio" />
+			<string key="activity_label" value="Inicio" />
+			<string key="activity_type" value="startEvent" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:08.688000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:08.689000+00:00" />
+			<int key="duration_ms" value="1" />
+			<int key="@@index" value="42" />
+			<int key="@@case_index" value="6" />
+		</event>
+		<event>
+			<string key="concept:name" value="evaluar_viabilidad_dmn" />
+			<string key="activity_label" value="Evaluar Viabilidad Automatica (DMN)" />
+			<string key="activity_type" value="serviceTask" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:08.689000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:08.692000+00:00" />
+			<int key="duration_ms" value="3" />
+			<int key="@@index" value="43" />
+			<int key="@@case_index" value="6" />
+		</event>
+		<event>
+			<string key="concept:name" value="verificar_extension" />
+			<string key="activity_label" value="Verificar Extension JAR" />
+			<string key="activity_type" value="serviceTask" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:08.689000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:08.689000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="44" />
+			<int key="@@case_index" value="6" />
+		</event>
+		<event>
+			<string key="concept:name" value="gateway_viabilidad" />
+			<string key="activity_label" value="Es viable?" />
+			<string key="activity_type" value="exclusiveGateway" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:08.692000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:08.692000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="45" />
+			<int key="@@case_index" value="6" />
+		</event>
+		<event>
+			<string key="concept:name" value="redactar_acuerdo" />
+			<string key="activity_label" value="Redactar Acuerdo con Empresa" />
+			<string key="activity_type" value="userTask" />
+			<string key="org:resource" value="jefe_admin" />
+			<date key="time:timestamp" value="2026-12-06T22:01:08.692000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:09.143000+00:00" />
+			<int key="duration_ms" value="451" />
+			<int key="@@index" value="46" />
+			<int key="@@case_index" value="6" />
+		</event>
+		<event>
+			<string key="concept:name" value="firmar_acuerdo" />
+			<string key="activity_label" value="Revisar y Firmar Acuerdo" />
+			<string key="activity_type" value="userTask" />
+			<string key="org:resource" value="docente_3" />
+			<date key="time:timestamp" value="2026-12-06T22:01:09.144000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:09.789000+00:00" />
+			<int key="duration_ms" value="645" />
+			<int key="@@index" value="47" />
+			<int key="@@case_index" value="6" />
+		</event>
+		<event>
+			<string key="concept:name" value="gateway_acuerdo" />
+			<string key="activity_label" value="Acuerdo firmado?" />
+			<string key="activity_type" value="exclusiveGateway" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:09.790000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:09.790000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="48" />
+			<int key="@@case_index" value="6" />
+		</event>
+		<event>
+			<string key="concept:name" value="evento_cancelar_curso" />
+			<string key="activity_label" value="Cancelar Curso" />
+			<string key="activity_type" value="boundaryEvent" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:09.791000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:09.791000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="49" />
+			<int key="@@case_index" value="6" />
+		</event>
+		<event>
+			<string key="concept:name" value="sub_inicio" />
+			<string key="activity_label" value="Inicio Preparacion" />
+			<string key="activity_type" value="startEvent" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:09.791000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:09.791000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="50" />
+			<int key="@@case_index" value="6" />
+		</event>
+		<event>
+			<string key="concept:name" value="subproceso_preparacion" />
+			<string key="activity_label" value="Preparacion del Curso" />
+			<string key="activity_type" value="subProcess" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:09.791000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:09.791000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="51" />
+			<int key="@@case_index" value="6" />
+		</event>
+		<event>
+			<string key="concept:name" value="fork_preparacion" />
+			<string key="activity_label" value="Inicio Preparacion Paralela" />
+			<string key="activity_type" value="parallelGateway" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:09.791000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:09.792000+00:00" />
+			<int key="duration_ms" value="1" />
+			<int key="@@index" value="52" />
+			<int key="@@case_index" value="6" />
+		</event>
+		<event>
+			<string key="concept:name" value="preparar_programa_materiales" />
+			<string key="activity_label" value="Preparar Programa y Materiales" />
+			<string key="activity_type" value="userTask" />
+			<string key="org:resource" value="docente_2" />
+			<date key="time:timestamp" value="2026-12-06T22:01:09.792000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:10.113000+00:00" />
+			<int key="duration_ms" value="321" />
+			<int key="@@index" value="53" />
+			<int key="@@case_index" value="6" />
+		</event>
+		<event>
+			<string key="concept:name" value="gestionar_logistica_inscripcion" />
+			<string key="activity_label" value="Gestionar Logistica e Inscripcion" />
+			<string key="activity_type" value="userTask" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:09.795000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:09.795000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="54" />
+			<int key="@@case_index" value="6" />
+		</event>
+		<event>
+			<string key="concept:name" value="join_preparacion" />
+			<string key="activity_label" value="Fin Preparacion Paralela" />
+			<string key="activity_type" value="parallelGateway" />
+			<string key="org:resource" value="sistema" />
+			<date key="time:timestamp" value="2026-12-06T22:01:10.115000+00:00" />
+			<date key="end_timestamp" value="2026-12-06T22:01:10.115000+00:00" />
+			<int key="duration_ms" value="0" />
+			<int key="@@index" value="55" />
+			<int key="@@case_index" value="6" />
 		</event>
 	</trace>
 	<trace>
@@ -246,8 +651,8 @@
 			<date key="time:timestamp" value="2026-12-06T21:11:29.985000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:11:29.988000+00:00" />
 			<int key="duration_ms" value="3" />
-			<int key="@@index" value="20" />
-			<int key="@@case_index" value="4" />
+			<int key="@@index" value="56" />
+			<int key="@@case_index" value="7" />
 		</event>
 		<event>
 			<string key="concept:name" value="verificar_extension" />
@@ -257,8 +662,8 @@
 			<date key="time:timestamp" value="2026-12-06T21:11:29.989000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:11:29.992000+00:00" />
 			<int key="duration_ms" value="3" />
-			<int key="@@index" value="21" />
-			<int key="@@case_index" value="4" />
+			<int key="@@index" value="57" />
+			<int key="@@case_index" value="7" />
 		</event>
 		<event>
 			<string key="concept:name" value="evaluar_viabilidad" />
@@ -268,8 +673,8 @@
 			<date key="time:timestamp" value="2026-12-06T21:11:29.992000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:11:29.992000+00:00" />
 			<int key="duration_ms" value="0" />
-			<int key="@@index" value="22" />
-			<int key="@@case_index" value="4" />
+			<int key="@@index" value="58" />
+			<int key="@@case_index" value="7" />
 		</event>
 	</trace>
 	<trace>
@@ -282,8 +687,8 @@
 			<date key="time:timestamp" value="2026-12-06T21:42:11.275000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:42:11.441000+00:00" />
 			<int key="duration_ms" value="166" />
-			<int key="@@index" value="23" />
-			<int key="@@case_index" value="5" />
+			<int key="@@index" value="59" />
+			<int key="@@case_index" value="8" />
 		</event>
 		<event>
 			<string key="concept:name" value="verificar_extension" />
@@ -293,8 +698,8 @@
 			<date key="time:timestamp" value="2026-12-06T21:42:11.442000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:42:11.443000+00:00" />
 			<int key="duration_ms" value="1" />
-			<int key="@@index" value="24" />
-			<int key="@@case_index" value="5" />
+			<int key="@@index" value="60" />
+			<int key="@@case_index" value="8" />
 		</event>
 		<event>
 			<string key="concept:name" value="evaluar_viabilidad_dmn" />
@@ -304,8 +709,8 @@
 			<date key="time:timestamp" value="2026-12-06T21:42:11.444000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:42:11.524000+00:00" />
 			<int key="duration_ms" value="80" />
-			<int key="@@index" value="25" />
-			<int key="@@case_index" value="5" />
+			<int key="@@index" value="61" />
+			<int key="@@case_index" value="8" />
 		</event>
 		<event>
 			<string key="concept:name" value="gateway_viabilidad" />
@@ -315,8 +720,8 @@
 			<date key="time:timestamp" value="2026-12-06T21:42:11.524000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:42:11.526000+00:00" />
 			<int key="duration_ms" value="2" />
-			<int key="@@index" value="26" />
-			<int key="@@case_index" value="5" />
+			<int key="@@index" value="62" />
+			<int key="@@case_index" value="8" />
 		</event>
 		<event>
 			<string key="concept:name" value="redactar_acuerdo" />
@@ -326,8 +731,8 @@
 			<date key="time:timestamp" value="2026-12-06T21:42:11.526000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:42:11.526000+00:00" />
 			<int key="duration_ms" value="0" />
-			<int key="@@index" value="27" />
-			<int key="@@case_index" value="5" />
+			<int key="@@index" value="63" />
+			<int key="@@case_index" value="8" />
 		</event>
 	</trace>
 	<trace>
@@ -340,8 +745,8 @@
 			<date key="time:timestamp" value="2026-12-06T21:20:57.251000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:20:57.251000+00:00" />
 			<int key="duration_ms" value="0" />
-			<int key="@@index" value="28" />
-			<int key="@@case_index" value="6" />
+			<int key="@@index" value="64" />
+			<int key="@@case_index" value="9" />
 		</event>
 		<event>
 			<string key="concept:name" value="verificar_extension" />
@@ -351,8 +756,8 @@
 			<date key="time:timestamp" value="2026-12-06T21:20:57.251000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:20:57.252000+00:00" />
 			<int key="duration_ms" value="1" />
-			<int key="@@index" value="29" />
-			<int key="@@case_index" value="6" />
+			<int key="@@index" value="65" />
+			<int key="@@case_index" value="9" />
 		</event>
 		<event>
 			<string key="concept:name" value="evaluar_viabilidad_dmn" />
@@ -362,8 +767,8 @@
 			<date key="time:timestamp" value="2026-12-06T21:20:57.253000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:20:57.257000+00:00" />
 			<int key="duration_ms" value="4" />
-			<int key="@@index" value="30" />
-			<int key="@@case_index" value="6" />
+			<int key="@@index" value="66" />
+			<int key="@@case_index" value="9" />
 		</event>
 		<event>
 			<string key="concept:name" value="gateway_viabilidad" />
@@ -373,8 +778,8 @@
 			<date key="time:timestamp" value="2026-12-06T21:20:57.257000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:20:57.257000+00:00" />
 			<int key="duration_ms" value="0" />
-			<int key="@@index" value="31" />
-			<int key="@@case_index" value="6" />
+			<int key="@@index" value="67" />
+			<int key="@@case_index" value="9" />
 		</event>
 		<event>
 			<string key="concept:name" value="redactar_acuerdo" />
@@ -384,8 +789,8 @@
 			<date key="time:timestamp" value="2026-12-06T21:20:57.258000+00:00" />
 			<date key="end_timestamp" value="2026-12-06T21:20:57.258000+00:00" />
 			<int key="duration_ms" value="0" />
-			<int key="@@index" value="32" />
-			<int key="@@case_index" value="6" />
+			<int key="@@index" value="68" />
+			<int key="@@case_index" value="9" />
 		</event>
 	</trace>
 </log>
