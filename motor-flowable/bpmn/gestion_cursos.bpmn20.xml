@@ -9,6 +9,11 @@
     <message id="msg_cancelar_curso" name="cancelar_curso"/>
 
     <process id="gestion_cursos" name="Gestion de Cursos" isExecutable="true">
+        <extensionElements>
+            <flowable:executionListener event="start" class="ar.edu.unrc.gestion.flowable.AuditoriaProcesoListener"/>
+            <flowable:executionListener event="end" class="ar.edu.unrc.gestion.flowable.AuditoriaProcesoListener"/>
+        </extensionElements>
+
         <startEvent id="inicio" name="Inicio"/>
 
         <sequenceFlow id="flujo_1" sourceRef="inicio" targetRef="verificar_extension"/>
@@ -47,13 +52,23 @@
         <!-- Etapa 1: Acuerdo y firma -->
         <userTask id="redactar_acuerdo"
                   name="Redactar Acuerdo con Empresa"
-                  flowable:candidateGroups="administracion"/>
+                  flowable:candidateGroups="administracion">
+            <extensionElements>
+                <flowable:taskListener event="create" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
+                <flowable:taskListener event="complete" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
+            </extensionElements>
+        </userTask>
 
         <sequenceFlow id="flujo_4" sourceRef="redactar_acuerdo" targetRef="firmar_acuerdo"/>
 
         <userTask id="firmar_acuerdo"
                   name="Revisar y Firmar Acuerdo"
-                  flowable:candidateGroups="docentes"/>
+                  flowable:candidateGroups="docentes">
+            <extensionElements>
+                <flowable:taskListener event="create" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
+                <flowable:taskListener event="complete" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
+            </extensionElements>
+        </userTask>
 
         <sequenceFlow id="flujo_5" sourceRef="firmar_acuerdo" targetRef="gateway_acuerdo"/>
 
@@ -80,7 +95,12 @@
 
             <userTask id="preparar_programa_materiales"
                       name="Preparar Programa y Materiales"
-                      flowable:candidateGroups="docentes"/>
+                      flowable:candidateGroups="docentes">
+                <extensionElements>
+                    <flowable:taskListener event="create" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
+                    <flowable:taskListener event="complete" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
+                </extensionElements>
+            </userTask>
 
             <boundaryEvent id="boundary_comp_docentes"
                            attachedToRef="preparar_programa_materiales"
@@ -91,11 +111,21 @@
             <userTask id="compensar_programa_materiales"
                       name="Archivar Materiales Cancelados"
                       isForCompensation="true"
-                      flowable:candidateGroups="docentes"/>
+                      flowable:candidateGroups="docentes">
+                <extensionElements>
+                    <flowable:taskListener event="create" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
+                    <flowable:taskListener event="complete" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
+                </extensionElements>
+            </userTask>
 
             <userTask id="gestionar_logistica_inscripcion"
                       name="Gestionar Logistica e Inscripcion"
-                      flowable:candidateGroups="administracion"/>
+                      flowable:candidateGroups="administracion">
+                <extensionElements>
+                    <flowable:taskListener event="create" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
+                    <flowable:taskListener event="complete" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
+                </extensionElements>
+            </userTask>
 
             <boundaryEvent id="boundary_comp_admin"
                            attachedToRef="gestionar_logistica_inscripcion"
@@ -106,7 +136,12 @@
             <userTask id="compensar_logistica_inscripcion"
                       name="Notificar Baja y Liberar Aula"
                       isForCompensation="true"
-                      flowable:candidateGroups="administracion"/>
+                      flowable:candidateGroups="administracion">
+                <extensionElements>
+                    <flowable:taskListener event="create" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
+                    <flowable:taskListener event="complete" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
+                </extensionElements>
+            </userTask>
 
             <sequenceFlow id="flujo_join_docentes" sourceRef="preparar_programa_materiales" targetRef="join_preparacion"/>
             <sequenceFlow id="flujo_join_admin" sourceRef="gestionar_logistica_inscripcion" targetRef="join_preparacion"/>
