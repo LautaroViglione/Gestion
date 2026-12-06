@@ -25,13 +25,6 @@ CREATE TABLE IF NOT EXISTS cursos (
     presupuesto NUMERIC(12, 2) CHECK (presupuesto >= 0),
     fechas TEXT,
     informe_resultados TEXT,
-    estado TEXT CHECK (estado IN (
-        'finalizado',
-        'cancelado',
-        'rechazado',
-        'cerrado_sin_respuesta',
-        'no_viable'
-    ))
 );
 
 CREATE TABLE IF NOT EXISTS propuestas (
