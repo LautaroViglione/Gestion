@@ -1,9 +1,9 @@
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 import json
 import logging
 from pathlib import Path
 from typing import Any
-from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi import FastAPI, Form, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -12,18 +12,27 @@ from app.database import (
     autenticar_empresa,
     crear_solicitud_curso,
     crear_solicitud_publica,
+    guardar_propuesta_curso,
     listar_cursos_bd,
     listar_cursos_por_empresa,
+    obtener_curso_por_id,
+    obtener_curso_por_pid,
+    obtener_ultima_propuesta,
     verificar_conexion_bd,
     vincular_process_instance,
 )
+from app.pdf_utils import generar_pdf_propuesta
 from app.flowable_client import (
+    autenticar_personal_idm,
     cancelar_curso_en_flowable,
     completar_tarea,
     iniciar_proceso_curso,
     listar_tareas_pendientes,
+    listar_tareas_usuario_y_grupo,
     obtener_estado_detallado_curso,
     obtener_estado_instancia,
+    obtener_tarea_con_variables,
+    reclamar_tarea,
 )
 from app.session import crear_cookie_sesion, leer_sesion, limpiar_sesion
 
@@ -163,6 +172,7 @@ async def recibir_webhook_flowable(request: Request):
     except Exception:
         payload = {"raw": raw_body}
     logger.info("[Webhook Flowable] payload recibido: %s", payload)
+    return {"recibido": True}
 
 
 class SolicitudPublicaIn(BaseModel):
@@ -336,4 +346,309 @@ def get_empresa_cursos(request: Request):
             "cursos": cursos_visibles,
         },
     )
-    return {"recibido": True}
+
+
+def _requerir_personal(request: Request) -> dict | None:
+    sesion = leer_sesion(request)
+    if not sesion or sesion.get("rol") != "personal":
+        return None
+    return sesion
+
+
+@app.get("/personal/login", response_class=HTMLResponse)
+def get_personal_login(request: Request):
+    sesion = leer_sesion(request)
+    if sesion and sesion.get("rol") == "personal":
+        return RedirectResponse(url="/personal/tareas", status_code=303)
+    return templates.TemplateResponse(
+        request,
+        "personal_login.html",
+        {"sesion": sesion, "error": None},
+    )
+
+
+@app.post("/personal/login", response_class=HTMLResponse)
+def post_personal_login(
+    request: Request,
+    usuario: str = Form(...),
+    clave: str = Form(...),
+):
+    try:
+        user_info = autenticar_personal_idm(usuario, clave)
+    except Exception as exc:
+        return templates.TemplateResponse(
+            request,
+            "personal_login.html",
+            {"sesion": None, "error": f"Error consultando Flowable IDM: {exc}"},
+            status_code=502,
+        )
+
+    if not user_info:
+        return templates.TemplateResponse(
+            request,
+            "personal_login.html",
+            {"sesion": None, "error": "Usuario o contraseña inválidos en Flowable IDM."},
+            status_code=401,
+        )
+
+    nombre_completo = f"{user_info.get('firstName', '')} {user_info.get('lastName', '')}".strip()
+    resp = RedirectResponse(url="/personal/tareas", status_code=303)
+    crear_cookie_sesion(
+        resp,
+        {
+            "rol": "personal",
+            "usuario": user_info["id"],
+            "nombre_completo": nombre_completo or user_info["id"],
+            "grupos": user_info.get("grupos", []),
+        },
+    )
+    return resp
+
+
+@app.get("/personal/logout")
+def get_personal_logout():
+    resp = RedirectResponse(url="/personal/login", status_code=303)
+    limpiar_sesion(resp)
+    return resp
+
+
+@app.get("/personal/tareas", response_class=HTMLResponse)
+def get_personal_tareas(
+    request: Request,
+    msg: str | None = None,
+    error: str | None = None,
+    pdf_curso_id: int | None = None,
+):
+    sesion = _requerir_personal(request)
+    if not sesion:
+        return RedirectResponse(url="/personal/login", status_code=303)
+
+    bandeja = listar_tareas_usuario_y_grupo(sesion["usuario"], sesion.get("grupos", []))
+    cursos_cache: dict[str, dict | None] = {}
+    for lista in (bandeja["asignadas"], bandeja["disponibles"]):
+        for t in lista:
+            pid = t.get("processInstanceId")
+            if pid and pid not in cursos_cache:
+                cursos_cache[pid] = obtener_curso_por_pid(pid)
+            t["curso"] = cursos_cache.get(pid)
+
+    return templates.TemplateResponse(
+        request,
+        "personal_bandeja.html",
+        {
+            "sesion": sesion,
+            "asignadas": bandeja["asignadas"],
+            "disponibles": bandeja["disponibles"],
+            "msg": msg,
+            "error": error,
+            "pdf_curso_id": pdf_curso_id,
+        },
+    )
+
+
+@app.post("/personal/tareas/{task_id}/reclamar")
+def post_reclamar_tarea(request: Request, task_id: str):
+    sesion = _requerir_personal(request)
+    if not sesion:
+        return RedirectResponse(url="/personal/login", status_code=303)
+
+    try:
+        reclamar_tarea(task_id, sesion["usuario"])
+        return RedirectResponse(url="/personal/tareas?msg=Tarea+reclamada+correctamente", status_code=303)
+    except Exception as exc:
+        return RedirectResponse(
+            url=f"/personal/tareas?error=No+se+pudo+reclamar+la+tarea:+{exc}",
+            status_code=303,
+        )
+
+
+@app.get("/personal/tareas/{task_id}", response_class=HTMLResponse)
+def get_personal_tarea_detalle(request: Request, task_id: str, error: str | None = None):
+    sesion = _requerir_personal(request)
+    if not sesion:
+        return RedirectResponse(url="/personal/login", status_code=303)
+
+    tarea, variables = obtener_tarea_con_variables(task_id)
+    if not tarea:
+        return RedirectResponse(url="/personal/tareas?error=La+tarea+no+existe+o+ya+fue+completada", status_code=303)
+
+    if tarea.get("assignee") != sesion["usuario"]:
+        return RedirectResponse(
+            url="/personal/tareas?error=Debes+reclamar+la+tarea+o+estar+asignado+para+abrirla",
+            status_code=303,
+        )
+
+    curso = obtener_curso_por_pid(tarea["processInstanceId"]) if tarea.get("processInstanceId") else None
+    ultima_propuesta = obtener_ultima_propuesta(curso["id"]) if curso else None
+    return templates.TemplateResponse(
+        request,
+        "personal_tarea.html",
+        {
+            "sesion": sesion,
+            "tarea": tarea,
+            "variables": variables,
+            "curso": curso,
+            "ultima_propuesta": ultima_propuesta,
+            "error": error,
+        },
+    )
+
+
+@app.post("/personal/tareas/{task_id}/completar", response_class=HTMLResponse)
+def post_personal_completar_tarea(
+    request: Request,
+    task_id: str,
+    programa: str | None = Form(None),
+    presupuesto: str | None = Form(None),
+    fechas_propuestas: str | None = Form(None),
+    lista_definitiva: str | None = Form(None),
+    requiere_aula: str | None = Form(None),
+    requiere_plataforma: str | None = Form(None),
+    requiere_equipamiento: str | None = Form(None),
+):
+    sesion = _requerir_personal(request)
+    if not sesion:
+        return RedirectResponse(url="/personal/login", status_code=303)
+
+    tarea, variables = obtener_tarea_con_variables(task_id)
+    if not tarea:
+        return RedirectResponse(url="/personal/tareas?error=La+tarea+ya+no+esta+pendiente", status_code=303)
+
+    if tarea.get("assignee") != sesion["usuario"]:
+        return RedirectResponse(
+            url="/personal/tareas?error=Solo+el+usuario+asignado+puede+completar+esta+tarea",
+            status_code=303,
+        )
+
+    key = tarea.get("taskDefinitionKey")
+    vars_salida: dict[str, Any] = {}
+    pdf_curso_id: int | None = None
+
+    if key == "Lista":
+        if not lista_definitiva or not lista_definitiva.strip():
+            curso = obtener_curso_por_pid(tarea["processInstanceId"])
+            return templates.TemplateResponse(
+                request,
+                "personal_tarea.html",
+                {
+                    "sesion": sesion,
+                    "tarea": tarea,
+                    "variables": variables,
+                    "curso": curso,
+                    "ultima_propuesta": None,
+                    "error": "Debes ingresar la lista definitiva de participantes.",
+                },
+                status_code=400,
+            )
+        vars_salida["listaDefinitiva"] = lista_definitiva.strip()
+    elif key == "Activity_12i2hpf":
+        aula = requiere_aula == "true"
+        plat = requiere_plataforma == "true"
+        equip = requiere_equipamiento == "true"
+        if not (aula or plat or equip):
+            curso = obtener_curso_por_pid(tarea["processInstanceId"])
+            return templates.TemplateResponse(
+                request,
+                "personal_tarea.html",
+                {
+                    "sesion": sesion,
+                    "tarea": tarea,
+                    "variables": variables,
+                    "curso": curso,
+                    "ultima_propuesta": None,
+                    "error": "Debes seleccionar al menos un recurso (aula física, aula virtual o equipamiento).",
+                },
+                status_code=400,
+            )
+        vars_salida["requiereAula"] = aula
+        vars_salida["requierePlataforma"] = plat
+        vars_salida["requiereEquipamiento"] = equip
+    elif key in ("Propuesta", "Revisar"):
+        curso = obtener_curso_por_pid(tarea["processInstanceId"])
+        if not curso:
+            return RedirectResponse(
+                url=f"/personal/tareas/{task_id}?error=No+se+encontro+el+curso+en+BD",
+                status_code=303,
+            )
+        try:
+            presup_dec = Decimal((presupuesto or "").strip())
+            if presup_dec < 0:
+                raise InvalidOperation()
+        except Exception:
+            ultima_propuesta = obtener_ultima_propuesta(curso["id"])
+            return templates.TemplateResponse(
+                request,
+                "personal_tarea.html",
+                {
+                    "sesion": sesion,
+                    "tarea": tarea,
+                    "variables": variables,
+                    "curso": curso,
+                    "ultima_propuesta": ultima_propuesta,
+                    "error": "El presupuesto debe ser un número mayor o igual a 0.",
+                },
+                status_code=400,
+            )
+        if not programa or not programa.strip() or not fechas_propuestas or not fechas_propuestas.strip():
+            ultima_propuesta = obtener_ultima_propuesta(curso["id"])
+            return templates.TemplateResponse(
+                request,
+                "personal_tarea.html",
+                {
+                    "sesion": sesion,
+                    "tarea": tarea,
+                    "variables": variables,
+                    "curso": curso,
+                    "ultima_propuesta": ultima_propuesta,
+                    "error": "Programa y fechas propuestas son obligatorios.",
+                },
+                status_code=400,
+            )
+
+        prop_guardada = guardar_propuesta_curso(
+            curso_id=curso["id"],
+            programa=programa,
+            presupuesto=presup_dec,
+            fechas_propuestas=fechas_propuestas,
+        )
+        pdf_curso_id = curso["id"]
+        vars_salida["programa"] = programa.strip()
+        vars_salida["presupuesto"] = float(presup_dec)
+        vars_salida["fechasPropuestas"] = fechas_propuestas.strip()
+        vars_salida["versionPropuesta"] = prop_guardada["version"]
+        if not variables.get("plazoRecordatorio"):
+            vars_salida["plazoRecordatorio"] = "P5D"
+
+    try:
+        completar_tarea(task_id=task_id, variables=vars_salida)
+        if pdf_curso_id:
+            return RedirectResponse(
+                url=f"/personal/tareas?msg=Propuesta+guardada+y+enviada&pdf_curso_id={pdf_curso_id}",
+                status_code=303,
+            )
+        return RedirectResponse(url="/personal/tareas?msg=Tarea+completada+correctamente", status_code=303)
+    except Exception as exc:
+        return RedirectResponse(
+            url=f"/personal/tareas/{task_id}?error=Error+al+completar+en+Flowable:+{exc}",
+            status_code=303,
+        )
+
+
+@app.get("/personal/cursos/{curso_id}/propuesta.pdf")
+def get_propuesta_pdf(request: Request, curso_id: int):
+    sesion = _requerir_personal(request)
+    if not sesion:
+        return RedirectResponse(url="/personal/login", status_code=303)
+
+    curso = obtener_curso_por_id(curso_id)
+    propuesta = obtener_ultima_propuesta(curso_id)
+    if not curso or not propuesta:
+        raise HTTPException(status_code=404, detail="No existe propuesta generada para este curso.")
+
+    pdf_bytes = generar_pdf_propuesta(curso, propuesta)
+    filename = f"propuesta_curso_{curso_id}_v{propuesta['version']}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{filename}"'},
+    )

@@ -14,7 +14,7 @@ ADMIN_USER="${FLOWABLE_REST_USUARIO:-admin}"
 ADMIN_PASS="${FLOWABLE_REST_CLAVE:-test}"
 
 DMN_FILE="motor-flowable/dmn/viabilidad_curso.dmn"
-BPMN_FILE="motor-flowable/bpmn/gestion_cursos.bpmn20.xml"
+BPMN_FILE="motor-flowable/bpmn/modelo.bpmn20.xml"
 
 echo "1. Desplegando DMN ($DMN_FILE)..."
 CODE_DMN=$(curl -s -o /tmp/flowable_deploy_dmn.json -w "%{http_code}" \

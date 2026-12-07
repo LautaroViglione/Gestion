@@ -9,7 +9,7 @@ FLOWABLE_REST_URL = os.getenv(
 )
 FLOWABLE_USER = os.getenv("FLOWABLE_REST_USUARIO", "admin")
 FLOWABLE_PASS = os.getenv("FLOWABLE_REST_CLAVE", "test")
-PROCESS_KEY = os.getenv("PROCESS_DEFINITION_KEY", "gestion_cursos")
+PROCESS_KEY = os.getenv("PROCESS_DEFINITION_KEY", "modelo_gestion")
 
 OUTPUT_DIR = Path(__file__).resolve().parent / "datos"
 CSV_PATH = OUTPUT_DIR / "event_log_gestion_cursos.csv"

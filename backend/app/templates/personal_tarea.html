@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Tarea — {{ tarea.name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <p><a href="/personal/tareas">&larr; Volver a la bandeja</a></p>
+  <h1>{{ tarea.name }}</h1>
+  <p class="muted">
+    Clave: <code>{{ tarea.taskDefinitionKey }}</code> |
+    Instancia: <code>{{ tarea.processInstanceId }}</code> |
+    Asignada a: <strong>{{ tarea.assignee or "Sin asignar" }}</strong>
+  </p>
+
+  {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+  {% endif %}
+
+  {% if curso %}
+    <div class="card" style="background: #f8fafc; margin-bottom: 1.5rem;">
+      <h3>Datos del Curso</h3>
+      <p><strong>Empresa:</strong> {{ curso.empresa_nombre }} ({{ curso.contacto_nombre }} — {{ curso.contacto_email }})</p>
+      <p><strong>Curso:</strong> {{ curso.nombre }}</p>
+      <p><strong>Descripción:</strong> {{ curso.descripcion }}</p>
+      <p><strong>Participantes estimados:</strong> {{ curso.cantidad_participantes }} | <strong>Fechas preferidas:</strong> {{ curso.fechas_preferidas }}</p>
+      {% if curso.programa %}
+        <p><strong>Programa:</strong> {{ curso.programa }}</p>
+        <p><strong>Presupuesto:</strong> ${{ curso.presupuesto }} | <strong>Fechas acordadas:</strong> {{ curso.fechas }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% set key = tarea.taskDefinitionKey %}
+
+  {% if key == "Archivar" %}
+    <form method="post" action="/personal/tareas/{{ tarea.id }}/completar">
+      <p>La solicitud fue rechazada o venció el plazo sin respuesta. Confirmá el archivo de la solicitud.</p>
+      <button class="btn" type="submit">Archivar solicitud</button>
+    </form>
+
+  {% elif key == "Lista" %}
+    <form method="post" action="/personal/tareas/{{ tarea.id }}/completar">
+      {% if variables.nomina %}
+        <p><strong>Nómina recibida:</strong> {{ variables.nomina }}</p>
+      {% endif %}
+      <div class="form-group">
+        <label for="lista_definitiva">Lista definitiva de participantes</label>
+        <textarea id="lista_definitiva" name="lista_definitiva" rows="4" required placeholder="Ingresá o confirmá los participantes definitivos...">{{ variables.nomina or "" }}</textarea>
+      </div>
+      <button class="btn" type="submit">Confirmar lista definitiva</button>
+    </form>
+
+  {% elif key == "Activity_12i2hpf" %}
+    <form method="post" action="/personal/tareas/{{ tarea.id }}/completar">
+      <p>Seleccioná los recursos necesarios para el curso (al menos uno):</p>
+      <div class="form-group">
+        <label><input type="checkbox" name="requiere_aula" value="true" /> Aula física (Presencial)</label>
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" name="requiere_plataforma" value="true" /> Aula virtual</label>
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" name="requiere_equipamiento" value="true" /> Equipamiento especial</label>
+      </div>
+      <button class="btn" type="submit">Completar evaluación de recursos</button>
+    </form>
+
+  {% elif key == "EnviarInforme" %}
+    <div class="card" style="background: #f8fafc; margin-bottom: 1rem;">
+      <h3>Informe de resultados</h3>
+      <p>{{ (curso and curso.informe_resultados) or variables.informeResultados or "Sin informe cargado en BD (ver adjunto en Flowable UI)." }}</p>
+    </div>
+    <form method="post" action="/personal/tareas/{{ tarea.id }}/completar">
+      <button class="btn" type="submit">Enviar informe a empresa y archivar expediente</button>
+    </form>
+
+  {% elif key in ("Propuesta", "Revisar") %}
+    {% if key == "Revisar" and variables.observaciones %}
+      <div class="alert alert-danger">
+        <strong>Observaciones de la empresa:</strong> {{ variables.observaciones }}
+      </div>
+    {% endif %}
+    {% if ultima_propuesta and curso %}
+      <p>
+        Última versión guardada: <strong>v{{ ultima_propuesta.version }}</strong> —
+        <a href="/personal/cursos/{{ curso.id }}/propuesta.pdf" target="_blank">Descargar PDF actual</a>
+      </p>
+    {% endif %}
+    <form method="post" action="/personal/tareas/{{ tarea.id }}/completar">
+      <div class="form-group">
+        <label for="programa">Programa del curso</label>
+        <textarea id="programa" name="programa" rows="5" required placeholder="Módulos, contenidos y carga horaria...">{{ (ultima_propuesta and ultima_propuesta.programa) or (curso and curso.programa) or "" }}</textarea>
+      </div>
+      <div class="form-group">
+        <label for="presupuesto">Presupuesto ($)</label>
+        <input id="presupuesto" name="presupuesto" type="number" step="0.01" min="0" required value="{{ (ultima_propuesta and ultima_propuesta.presupuesto) or (curso and curso.presupuesto) or '' }}" />
+      </div>
+      <div class="form-group">
+        <label for="fechas_propuestas">Fechas propuestas</label>
+        <input id="fechas_propuestas" name="fechas_propuestas" type="text" required value="{{ (ultima_propuesta and ultima_propuesta.fechas_propuestas) or (curso and (curso.fechas or curso.fechas_preferidas)) or '' }}" />
+      </div>
+      <button class="btn" type="submit">
+        {% if key == "Revisar" %}
+          Guardar nueva versión (PDF) y reenviar propuesta
+        {% else %}
+          Guardar propuesta (PDF) y enviar
+        {% endif %}
+      </button>
+    </form>
+
+  {% else %}
+    <form method="post" action="/personal/tareas/{{ tarea.id }}/completar">
+      <p class="muted">Esta tarea no requiere campos adicionales en esta pantalla.</p>
+      <button class="btn" type="submit">Completar tarea</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

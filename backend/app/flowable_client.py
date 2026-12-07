@@ -6,6 +6,118 @@ from app.config import (
 )
 
 AUTH = (FLOWABLE_REST_USUARIO, FLOWABLE_REST_CLAVE)
+FLOWABLE_BASE_URL = FLOWABLE_REST_URL.rsplit("/process-api", 1)[0]
+
+
+def autenticar_personal_idm(usuario: str, clave: str) -> dict | None:
+    """Valida credenciales de personal contra Flowable IDM y obtiene sus datos y grupos."""
+    usuario = usuario.strip()
+    if not usuario or not clave:
+        return None
+    with httpx.Client(timeout=10.0) as client:
+        resp = client.post(
+            f"{FLOWABLE_BASE_URL}/app/authentication",
+            data={"j_username": usuario, "j_password": clave},
+        )
+        if resp.status_code in (401, 403):
+            return None
+        resp.raise_for_status()
+
+        user_resp = client.get(
+            f"{FLOWABLE_REST_URL}/identity/users/{usuario}",
+            auth=AUTH,
+        )
+        user_data = user_resp.json() if user_resp.status_code == 200 else {"id": usuario}
+
+        grp_resp = client.get(
+            f"{FLOWABLE_REST_URL}/identity/groups",
+            auth=AUTH,
+            params={"member": usuario, "size": 50},
+        )
+        grp_resp.raise_for_status()
+        grupos = [g["id"] for g in grp_resp.json().get("data", []) if "id" in g]
+
+    return {
+        "id": user_data.get("id", usuario),
+        "firstName": user_data.get("firstName", ""),
+        "lastName": user_data.get("lastName", ""),
+        "grupos": grupos,
+    }
+
+
+def listar_tareas_usuario_y_grupo(usuario: str, grupos: list[str]) -> dict:
+    """Devuelve tareas asignadas al usuario y tareas sin asignar de sus grupos."""
+    with httpx.Client(timeout=10.0) as client:
+        resp_asig = client.get(
+            f"{FLOWABLE_REST_URL}/runtime/tasks",
+            auth=AUTH,
+            params={
+                "processDefinitionKey": "modelo_gestion",
+                "assignee": usuario,
+                "size": 100,
+            },
+        )
+        resp_asig.raise_for_status()
+        asignadas = resp_asig.json().get("data", [])
+
+        disponibles_map: dict[str, dict] = {}
+        for grupo in grupos:
+            resp_grp = client.get(
+                f"{FLOWABLE_REST_URL}/runtime/tasks",
+                auth=AUTH,
+                params={
+                    "processDefinitionKey": "modelo_gestion",
+                    "candidateGroup": grupo,
+                    "unassigned": "true",
+                    "size": 100,
+                },
+            )
+            resp_grp.raise_for_status()
+            for t in resp_grp.json().get("data", []):
+                t_copy = dict(t)
+                t_copy["candidate_group"] = grupo
+                disponibles_map[t["id"]] = t_copy
+
+    return {
+        "asignadas": asignadas,
+        "disponibles": list(disponibles_map.values()),
+    }
+
+
+def obtener_tarea_con_variables(task_id: str) -> tuple[dict | None, dict]:
+    """Obtiene el detalle de una tarea y las variables de su instancia."""
+    with httpx.Client(timeout=10.0) as client:
+        resp = client.get(
+            f"{FLOWABLE_REST_URL}/runtime/tasks/{task_id}",
+            auth=AUTH,
+        )
+        if resp.status_code == 404:
+            return None, {}
+        resp.raise_for_status()
+        tarea = resp.json()
+
+        variables = {}
+        pid = tarea.get("processInstanceId")
+        if pid:
+            var_resp = client.get(
+                f"{FLOWABLE_REST_URL}/runtime/process-instances/{pid}/variables",
+                auth=AUTH,
+            )
+            if var_resp.status_code == 200:
+                variables = _vars_a_dict(var_resp.json())
+        return tarea, variables
+
+
+def reclamar_tarea(task_id: str, usuario: str) -> dict:
+    """Reclama una tarea de grupo candidato para el usuario dado."""
+    with httpx.Client(timeout=10.0) as client:
+        resp = client.post(
+            f"{FLOWABLE_REST_URL}/runtime/tasks/{task_id}",
+            auth=AUTH,
+            json={"action": "claim", "assignee": usuario},
+        )
+        resp.raise_for_status()
+    return {"task_id": task_id, "assignee": usuario, "reclamada": True}
 
 
 def iniciar_proceso_curso(
@@ -18,6 +130,7 @@ def iniciar_proceso_curso(
     variables = [
         {"name": "cupo_estimado", "value": cupo_estimado},
         {"name": "duracion_horas", "value": duracion_horas},
+        {"name": "plazoRecordatorio", "value": "P5D"},
     ]
     if curso_id is not None:
         variables.append({"name": "curso_id", "value": curso_id})
@@ -27,7 +140,7 @@ def iniciar_proceso_curso(
         variables.append({"name": "empresa_id", "value": empresa_id})
 
     payload = {
-        "processDefinitionKey": "organizacion_cursos",
+        "processDefinitionKey": "modelo_gestion",
         "variables": variables,
     }
     with httpx.Client(timeout=10.0) as client:
@@ -44,7 +157,7 @@ def listar_tareas_pendientes(
     grupo: str | None = None,
     process_instance_id: str | None = None,
 ) -> list[dict]:
-    params: dict = {"processDefinitionKey": "organizacion_cursos", "size": 100}
+    params: dict = {"processDefinitionKey": "modelo_gestion", "size": 100}
     if grupo:
         params["candidateGroup"] = grupo
     if process_instance_id:
@@ -115,7 +228,7 @@ def cancelar_curso_en_flowable(process_instance_id: str) -> dict:
             auth=AUTH,
             params={
                 "processInstanceId": process_instance_id,
-                "messageEventSubscriptionName": "cancelar_curso",
+                "messageEventSubscriptionName": "Cancelacion",
             },
         )
         resp.raise_for_status()
@@ -131,7 +244,7 @@ def cancelar_curso_en_flowable(process_instance_id: str) -> dict:
             auth=AUTH,
             json={
                 "action": "messageEventReceived",
-                "messageName": "cancelar_curso",
+                "messageName": "Cancelacion",
             },
         )
         disparo.raise_for_status()
@@ -205,9 +318,9 @@ def obtener_estado_detallado_curso(process_instance_id: str) -> dict:
         # Mapeo a los 6 estados de la consigna 4.1.2
         if any("informe" in k.lower() for k in todas_activas):
             estado = "en elaboración del informe"
-        elif any("desarrollar" in k.lower() for k in todas_activas):
+        elif any(k.lower() in ("dictar", "desarrollar") or "desarrollar" in k.lower() for k in todas_activas):
             estado = "en desarrollo"
-        elif any("espera" in k.lower() or "inicio" in k.lower() for k in act_ids) and not tareas:
+        elif any(k.lower() in ("fecha", "espera", "inicio") or "espera" in k.lower() for k in act_ids) and not tareas:
             estado = "confirmado y pendiente de inicio"
         else:
             estado = "en preparación"

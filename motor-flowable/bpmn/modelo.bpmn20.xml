@@ -80,7 +80,7 @@
       <bpmn:incoming>wait3</bpmn:incoming>
       <bpmn:outgoing>PlazoLimite</bpmn:outgoing>
       <bpmn:timerEventDefinition id="Def_Plazo">
-        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">${plazoRecordatorio != null ? plazoRecordatorio : 'P5D'}</bpmn:timeDuration>
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">${execution.getVariable('plazoRecordatorio') != null ? execution.getVariable('plazoRecordatorio') : 'P5D'}</bpmn:timeDuration>
       </bpmn:timerEventDefinition>
     </bpmn:intermediateCatchEvent>
 
@@ -149,7 +149,7 @@
         <bpmn:outgoing>Flow_1q09oq9</bpmn:outgoing>
       </bpmn:userTask>
 
-      <bpmn:userTask id="Material" name="Preparar materiales" flowable:candidateGroups="docentes">
+      <bpmn:userTask id="Material" name="Preparar materiales" flowable:candidateGroups="administracion">
         <bpmn:incoming>s5</bpmn:incoming>
         <bpmn:outgoing>Flow_0pbsav2</bpmn:outgoing>
       </bpmn:userTask>

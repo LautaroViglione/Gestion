@@ -269,3 +269,135 @@ def listar_cursos_por_empresa(empresa_id: int) -> list[dict]:
             {"empresa_id": empresa_id},
         ).mappings().all()
         return [dict(f) for f in filas]
+
+
+def obtener_curso_por_pid(process_instance_id: str) -> dict | None:
+    """Devuelve los datos del curso y su empresa a partir del process_instance_id."""
+    with engine.connect() as conn:
+        row = conn.execute(
+            text(
+                """
+                SELECT
+                    c.id,
+                    c.empresa_id,
+                    e.nombre AS empresa_nombre,
+                    e.contacto_nombre,
+                    e.contacto_email,
+                    c.process_instance_id,
+                    c.nombre,
+                    c.descripcion,
+                    c.cantidad_participantes,
+                    c.fechas_preferidas,
+                    c.programa,
+                    c.presupuesto,
+                    c.fechas,
+                    c.informe_resultados
+                FROM cursos c
+                JOIN empresas e ON e.id = c.empresa_id
+                WHERE c.process_instance_id = :pid
+                LIMIT 1
+                """
+            ),
+            {"pid": process_instance_id},
+        ).mappings().first()
+        return dict(row) if row else None
+
+
+def obtener_curso_por_id(curso_id: int) -> dict | None:
+    """Devuelve los datos del curso y su empresa a partir del curso_id."""
+    with engine.connect() as conn:
+        row = conn.execute(
+            text(
+                """
+                SELECT
+                    c.id,
+                    c.empresa_id,
+                    e.nombre AS empresa_nombre,
+                    e.contacto_nombre,
+                    e.contacto_email,
+                    c.process_instance_id,
+                    c.nombre,
+                    c.descripcion,
+                    c.cantidad_participantes,
+                    c.fechas_preferidas,
+                    c.programa,
+                    c.presupuesto,
+                    c.fechas,
+                    c.informe_resultados
+                FROM cursos c
+                JOIN empresas e ON e.id = c.empresa_id
+                WHERE c.id = :curso_id
+                LIMIT 1
+                """
+            ),
+            {"curso_id": curso_id},
+        ).mappings().first()
+        return dict(row) if row else None
+
+
+def guardar_propuesta_curso(
+    curso_id: int,
+    programa: str,
+    presupuesto: Decimal,
+    fechas_propuestas: str,
+) -> dict:
+    """Actualiza el curso y registra una nueva versión de propuesta en Postgres."""
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                """
+                UPDATE cursos
+                SET programa = :programa,
+                    presupuesto = :presupuesto,
+                    fechas = :fechas
+                WHERE id = :curso_id
+                """
+            ),
+            {
+                "programa": programa.strip(),
+                "presupuesto": presupuesto,
+                "fechas": fechas_propuestas.strip(),
+                "curso_id": curso_id,
+            },
+        )
+        siguiente_version = conn.execute(
+            text("SELECT COALESCE(MAX(version), 0) + 1 FROM propuestas WHERE curso_id = :curso_id"),
+            {"curso_id": curso_id},
+        ).scalar_one()
+
+        propuesta_id = conn.execute(
+            text(
+                """
+                INSERT INTO propuestas (curso_id, version, programa, presupuesto, fechas_propuestas)
+                VALUES (:curso_id, :version, :programa, :presupuesto, :fechas_propuestas)
+                RETURNING id
+                """
+            ),
+            {
+                "curso_id": curso_id,
+                "version": siguiente_version,
+                "programa": programa.strip(),
+                "presupuesto": presupuesto,
+                "fechas_propuestas": fechas_propuestas.strip(),
+            },
+        ).scalar_one()
+
+    return {"id": propuesta_id, "curso_id": curso_id, "version": siguiente_version}
+
+
+def obtener_ultima_propuesta(curso_id: int) -> dict | None:
+    """Devuelve la última versión de propuesta registrada para un curso."""
+    with engine.connect() as conn:
+        row = conn.execute(
+            text(
+                """
+                SELECT id, curso_id, version, programa, presupuesto, fechas_propuestas
+                FROM propuestas
+                WHERE curso_id = :curso_id
+                ORDER BY version DESC
+                LIMIT 1
+                """
+            ),
+            {"curso_id": curso_id},
+        ).mappings().first()
+        return dict(row) if row else None

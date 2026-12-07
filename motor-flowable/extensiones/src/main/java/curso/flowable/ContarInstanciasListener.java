@@ -12,7 +12,7 @@ public class ContarInstanciasListener implements ExecutionListener {
         long activas = CommandContextUtil.getProcessEngineConfiguration()
                 .getRuntimeService()
                 .createProcessInstanceQuery()
-                .processDefinitionKey("gestion_cursos")
+                .processDefinitionKey("modelo_gestion")
                 .count();
         long otras = Math.max(0, activas - 1);
         execution.setVariable("cantidadCursosActivos", (int) otras);
