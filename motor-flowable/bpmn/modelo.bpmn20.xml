@@ -12,7 +12,7 @@
   <bpmn:error id="Err_Cancelacion" name="ErrorCancelacion" errorCode="CANCELACION_CURSO" />
   <bpmn:error id="Err_SinAulas" name="ErrorSinAulas" errorCode="SIN_AULAS" />
 
-  <bpmn:process id="gestion_cursos" name="Organizar curso de capacitacion" isExecutable="true">
+  <bpmn:process id="modelo_gestion" name="Modelo BPMN final" isExecutable="true">
     <bpmn:extensionElements>
       <flowable:executionListener event="end" class="curso.flowable.FinProcesoListener" />
     </bpmn:extensionElements>

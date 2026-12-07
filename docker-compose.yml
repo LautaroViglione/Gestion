@@ -37,7 +37,7 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
-      - ./motor-flowable/extensiones/target/flowable-extensiones-1.0.0.jar:/app/WEB-INF/lib/flowable-extensiones-1.0.0.jar
+      - ./motor-flowable/extensiones/target/flowable-extensiones-1.0.0.jar:/app/WEB-INF/lib/flowable-extensiones-1.0.0.jar:z
 
 volumes:
   postgres_data:
