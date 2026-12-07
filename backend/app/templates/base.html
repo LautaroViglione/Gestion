@@ -12,8 +12,11 @@
     <div>
       <a href="/">Solicitar Curso</a>
       <a href="/empresa/cursos">Portal Empresas</a>
+      <a href="/personal/tareas">Portal Personal</a>
       {% if sesion and sesion.rol == "empresa" %}
         <a href="/empresa/logout">Salir ({{ sesion.usuario }})</a>
+      {% elif sesion and sesion.rol == "personal" %}
+        <a href="/personal/logout">Salir ({{ sesion.usuario }})</a>
       {% endif %}
     </div>
   </nav>

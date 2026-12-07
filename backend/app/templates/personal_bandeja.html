@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Portal Personal — Bandeja de Tareas{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Bandeja de Tareas — {{ sesion.nombre_completo or sesion.usuario }}</h1>
+  <p class="muted">
+    Usuario: <strong>{{ sesion.usuario }}</strong> |
+    Grupos:
+    {% if sesion.grupos %}
+      {% for g in sesion.grupos %}
+        <span class="badge">{{ g }}</span>
+      {% endfor %}
+    {% else %}
+      <span>Sin grupos</span>
+    {% endif %}
+  </p>
+
+  {% if msg %}
+    <div class="alert alert-success">
+      {{ msg }}
+      {% if pdf_curso_id %}
+        — <a href="/personal/cursos/{{ pdf_curso_id }}/propuesta.pdf" target="_blank"><strong>Descargar PDF de la propuesta</strong></a>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+  {% endif %}
+
+  <h2>Mis tareas asignadas</h2>
+  {% if not asignadas %}
+    <p class="muted">No tenés tareas asignadas en este momento.</p>
+  {% else %}
+    <table>
+      <thead>
+        <tr>
+          <th>Tarea</th>
+          <th>Curso / Empresa</th>
+          <th>Instancia</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in asignadas %}
+          <tr>
+            <td><strong>{{ t.name }}</strong><br /><span class="muted">{{ t.taskDefinitionKey }}</span></td>
+            <td>
+              {% if t.curso %}
+                <strong>{{ t.curso.nombre }}</strong><br />
+                <span class="muted">{{ t.curso.empresa_nombre }}</span>
+              {% else %}
+                <span class="muted">Sin datos en BD</span>
+              {% endif %}
+            </td>
+            <td>{{ t.processInstanceId }}</td>
+            <td>
+              <a class="btn" href="/personal/tareas/{{ t.id }}">Abrir</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  <h2 style="margin-top: 2rem;">Tareas disponibles de mi grupo (requieren reclamo)</h2>
+  {% if not disponibles %}
+    <p class="muted">No hay tareas de grupo pendientes de reclamo.</p>
+  {% else %}
+    <table>
+      <thead>
+        <tr>
+          <th>Tarea</th>
+          <th>Curso / Empresa</th>
+          <th>Grupo</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in disponibles %}
+          <tr>
+            <td><strong>{{ t.name }}</strong><br /><span class="muted">{{ t.taskDefinitionKey }}</span></td>
+            <td>
+              {% if t.curso %}
+                <strong>{{ t.curso.nombre }}</strong><br />
+                <span class="muted">{{ t.curso.empresa_nombre }}</span>
+              {% else %}
+                <span class="muted">Sin datos en BD</span>
+              {% endif %}
+            </td>
+            <td><span class="badge">{{ t.candidate_group }}</span></td>
+            <td>
+              <form method="post" action="/personal/tareas/{{ t.id }}/reclamar" style="margin: 0;">
+                <button class="btn" type="submit">Reclamar</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</div>
+{% endblock %}
