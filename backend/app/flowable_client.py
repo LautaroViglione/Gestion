@@ -120,6 +120,18 @@ def reclamar_tarea(task_id: str, usuario: str) -> dict:
     return {"task_id": task_id, "assignee": usuario, "reclamada": True}
 
 
+def listar_usuarios_grupo(grupo: str) -> list[dict]:
+    """Devuelve los usuarios pertenecientes a un grupo de Flowable IDM."""
+    with httpx.Client(timeout=10.0) as client:
+        resp = client.get(
+            f"{FLOWABLE_REST_URL}/identity/users",
+            auth=AUTH,
+            params={"memberOfGroup": grupo, "size": 50},
+        )
+        resp.raise_for_status()
+        return resp.json().get("data", [])
+
+
 def iniciar_proceso_curso(
     cupo_estimado: int,
     duracion_horas: int,

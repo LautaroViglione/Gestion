@@ -12,6 +12,7 @@ from app.database import (
     autenticar_empresa,
     crear_solicitud_curso,
     crear_solicitud_publica,
+    guardar_informe_curso,
     guardar_propuesta_curso,
     listar_cursos_bd,
     listar_cursos_por_empresa,
@@ -29,6 +30,7 @@ from app.flowable_client import (
     iniciar_proceso_curso,
     listar_tareas_pendientes,
     listar_tareas_usuario_y_grupo,
+    listar_usuarios_grupo,
     obtener_estado_detallado_curso,
     obtener_estado_instancia,
     obtener_tarea_con_variables,
@@ -480,6 +482,11 @@ def get_personal_tarea_detalle(request: Request, task_id: str, error: str | None
 
     curso = obtener_curso_por_pid(tarea["processInstanceId"]) if tarea.get("processInstanceId") else None
     ultima_propuesta = obtener_ultima_propuesta(curso["id"]) if curso else None
+    docentes = (
+        listar_usuarios_grupo("docentes")
+        if tarea.get("taskDefinitionKey") == "Activity_1018bdz"
+        else []
+    )
     return templates.TemplateResponse(
         request,
         "personal_tarea.html",
@@ -489,6 +496,7 @@ def get_personal_tarea_detalle(request: Request, task_id: str, error: str | None
             "variables": variables,
             "curso": curso,
             "ultima_propuesta": ultima_propuesta,
+            "docentes": docentes,
             "error": error,
         },
     )
@@ -505,6 +513,8 @@ def post_personal_completar_tarea(
     requiere_aula: str | None = Form(None),
     requiere_plataforma: str | None = Form(None),
     requiere_equipamiento: str | None = Form(None),
+    docente_seleccionado: str | None = Form(None),
+    informe_resultados: str | None = Form(None),
 ):
     sesion = _requerir_personal(request)
     if not sesion:
@@ -618,6 +628,48 @@ def post_personal_completar_tarea(
         vars_salida["versionPropuesta"] = prop_guardada["version"]
         if not variables.get("plazoRecordatorio"):
             vars_salida["plazoRecordatorio"] = "P5D"
+    elif key == "Activity_1018bdz":
+        docentes = listar_usuarios_grupo("docentes")
+        ids_validos = {d.get("id") for d in docentes}
+        elegido = (docente_seleccionado or "").strip()
+        if not elegido or elegido not in ids_validos:
+            curso = obtener_curso_por_pid(tarea["processInstanceId"])
+            return templates.TemplateResponse(
+                request,
+                "personal_tarea.html",
+                {
+                    "sesion": sesion,
+                    "tarea": tarea,
+                    "variables": variables,
+                    "curso": curso,
+                    "ultima_propuesta": None,
+                    "docentes": docentes,
+                    "error": "Debes seleccionar un docente válido del equipo docente.",
+                },
+                status_code=400,
+            )
+        vars_salida["docenteSeleccionado"] = elegido
+    elif key == "Informe":
+        if not informe_resultados or not informe_resultados.strip():
+            curso = obtener_curso_por_pid(tarea["processInstanceId"])
+            return templates.TemplateResponse(
+                request,
+                "personal_tarea.html",
+                {
+                    "sesion": sesion,
+                    "tarea": tarea,
+                    "variables": variables,
+                    "curso": curso,
+                    "ultima_propuesta": None,
+                    "docentes": [],
+                    "error": "El informe de resultados no puede estar vacío.",
+                },
+                status_code=400,
+            )
+        curso = obtener_curso_por_pid(tarea["processInstanceId"])
+        if curso:
+            guardar_informe_curso(curso["id"], informe_resultados)
+        vars_salida["informeResultados"] = informe_resultados.strip()
 
     try:
         completar_tarea(task_id=task_id, variables=vars_salida)
