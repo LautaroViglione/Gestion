@@ -4,3 +4,4 @@ target/
 .obsidian
 resumen_y_cronograma_del_proyecto.md
 backend/.venv/
+.venv/
