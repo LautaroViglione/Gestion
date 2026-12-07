@@ -16,3 +16,9 @@
    ```bash
    docker compose config
    ```
+
+## Módulos, Consultas Históricas y Documentación
+
+- **Informe técnico:** `docs/informe_implementacion.md`
+- **Consultas históricas (`4.3.1`, `4.3.2` y `4.3.3`):** `backend/.venv/bin/python consultas-historicas/consultas.py` (admite `all`, `resultados`, `preparacion`, `tareas` y `--json`).
+- **Otros módulos del repo:** `backend/`, `motor-flowable/`, `app-materiales/`, `simulador-rest/` y `mineria-procesos/`.
