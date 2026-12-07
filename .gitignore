@@ -5,6 +5,6 @@ target/
 resumen_y_cronograma_del_proyecto.md
 backend/.venv/
 .venv/
-
+BACKLOG.md
 __pycache__/
 *.pyc
