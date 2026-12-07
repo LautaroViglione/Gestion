@@ -85,7 +85,7 @@ def enviar_mensaje(
     execs = resp.json().get("data", [])
     if not execs:
         raise RuntimeError(f"Sin suscripcion para mensaje '{msg_name}' en {pid}")
-    client.post(
+    client.put(
         f"{FLOWABLE_URL}/runtime/executions/{execs[0]['id']}",
         json={
             "action": "messageEventReceived",
@@ -104,7 +104,7 @@ def senialar_nomina(client: httpx.Client, pid: str) -> None:
     execs = resp.json().get("data", [])
     if not execs:
         raise RuntimeError(f"Ejecucion no esta en Nomina para {pid}")
-    client.post(
+    client.put(
         f"{FLOWABLE_URL}/runtime/executions/{execs[0]['id']}",
         json={"action": "signal"},
     ).raise_for_status()

@@ -72,10 +72,22 @@ def get_all(client: httpx.Client, path: str, params: dict) -> list[dict]:
     return items
 
 
-def normalizar_resultado(valor: object) -> str:
-    if not valor:
-        return "sin_clasificar"
-    return str(valor).strip().lower()
+END_ACTIVITY_MAP = {
+    "event_18edb9q": "no_viable",
+    "finsincurso": "rechazado",
+    "event_0w2kitf": "cancelado",
+    "fin": "finalizado",
+}
+
+
+def normalizar_resultado(valor: object, end_activity_id: object = None) -> str:
+    if valor:
+        return str(valor).strip().lower()
+    if end_activity_id:
+        clave = str(end_activity_id).strip().lower()
+        if clave in END_ACTIVITY_MAP:
+            return END_ACTIVITY_MAP[clave]
+    return "sin_clasificar"
 
 
 def consulta_resultados(client: httpx.Client) -> dict:
@@ -89,16 +101,19 @@ def consulta_resultados(client: httpx.Client) -> dict:
         },
     )
     conteo: dict[str, int] = {k: 0 for k in RESULTADOS_CANONICOS}
-    for inst in instancias:
+    validas = [i for i in instancias if not i.get("deleteReason")]
+    for inst in validas:
         var_map = {
             v["name"]: v.get("value")
             for v in inst.get("variables", [])
             if v.get("name")
         }
-        res = normalizar_resultado(var_map.get("resultadoProceso"))
+        res = normalizar_resultado(
+            var_map.get("resultadoProceso"), inst.get("endActivityId")
+        )
         conteo[res] = conteo.get(res, 0) + 1
 
-    total = len(instancias)
+    total = len(validas)
     print("\n=== 4.3.1 RESULTADOS DE SOLICITUDES (INSTANCIAS FINALIZADAS) ===")
     if total == 0:
         print("No hay instancias finalizadas registradas en Flowable.")
@@ -132,7 +147,7 @@ def consulta_preparacion_paralela(client: httpx.Client) -> dict:
             for v in inst.get("variables", [])
             if v.get("name")
         }
-        if normalizar_resultado(var_map.get("resultadoProceso")) == "cancelado":
+        if inst.get("deleteReason") or normalizar_resultado(var_map.get("resultadoProceso"), inst.get("endActivityId")) == "cancelado":
             continue
         acts = get_all(
             client,
