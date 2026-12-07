@@ -39,6 +39,19 @@ AUTH = (
 PROCESS_KEY = os.getenv("FLOWABLE_PROCESO_CLAVE", "modelo_gestion")
 
 
+def limpiar_activas(client: httpx.Client) -> None:
+    resp = client.get(
+        f"{FLOWABLE_URL}/runtime/process-instances",
+        params={"processDefinitionKey": PROCESS_KEY, "size": 100},
+    )
+    resp.raise_for_status()
+    for inst in resp.json().get("data", []):
+        client.delete(
+            f"{FLOWABLE_URL}/runtime/process-instances/{inst['id']}",
+            params={"deleteReason": "limpieza_pruebas"},
+        ).raise_for_status()
+
+
 def iniciar_instancia(client: httpx.Client, variables: dict) -> str:
     resp = client.post(
         f"{FLOWABLE_URL}/runtime/process-instances",
@@ -58,6 +71,12 @@ def tareas_instancia(client: httpx.Client, pid: str) -> list[dict]:
     )
     resp.raise_for_status()
     return resp.json().get("data", [])
+
+
+def esta_finalizada(client: httpx.Client, pid: str) -> bool:
+    resp = client.get(f"{FLOWABLE_URL}/history/historic-process-instances/{pid}")
+    resp.raise_for_status()
+    return bool(resp.json().get("endTime"))
 
 
 def completar_tarea(
@@ -110,6 +129,10 @@ def senialar_nomina(client: httpx.Client, pid: str) -> None:
     ).raise_for_status()
 
 
+def caso_no_viable(client: httpx.Client) -> str:
+    return iniciar_instancia(client, {"cupo_estimado": 3, "duracion_horas": 12})
+
+
 def caso_rechazado(client: httpx.Client) -> str:
     pid = iniciar_instancia(client, {"cupo_estimado": 15, "duracion_horas": 16})
     for t in tareas_instancia(client, pid):
@@ -118,7 +141,37 @@ def caso_rechazado(client: httpx.Client) -> str:
     enviar_mensaje(client, pid, "Rechazo")
     for t in tareas_instancia(client, pid):
         if t["taskDefinitionKey"] == "Archivar":
+            completar_tarea(
+                client, t["id"], "jefe_admin", {"resultadoProceso": "rechazado"}
+            )
+    return pid
+
+
+def caso_cerrado_sin_respuesta(client: httpx.Client) -> str:
+    pid = iniciar_instancia(
+        client,
+        {
+            "cupo_estimado": 14,
+            "duracion_horas": 16,
+            "plazoRecordatorio": "PT1S",
+        },
+    )
+    for t in tareas_instancia(client, pid):
+        if t["taskDefinitionKey"] == "Propuesta":
             completar_tarea(client, t["id"], "jefe_admin")
+
+    for _ in range(30):
+        pendientes = tareas_instancia(client, pid)
+        archivar = [t for t in pendientes if t["taskDefinitionKey"] == "Archivar"]
+        if archivar:
+            completar_tarea(
+                client,
+                archivar[0]["id"],
+                "jefe_admin",
+                {"resultadoProceso": "cerrado_sin_respuesta"},
+            )
+            break
+        time.sleep(1.0)
     return pid
 
 
@@ -128,12 +181,19 @@ def caso_cancelado_en_preparacion(client: httpx.Client) -> str:
         if t["taskDefinitionKey"] == "Propuesta":
             completar_tarea(client, t["id"], "jefe_admin")
     enviar_mensaje(client, pid, "Aceptacion", {"fechaCurso": "2026-12-20T09:00:00Z"})
-    time.sleep(0.2)
+    time.sleep(0.3)
+    for t in tareas_instancia(client, pid):
+        if t["taskDefinitionKey"] == "Material":
+            completar_tarea(client, t["id"], "admin_2")
     enviar_mensaje(client, pid, "Cancelacion")
+    for _ in range(25):
+        if esta_finalizada(client, pid):
+            break
+        time.sleep(1.0)
     return pid
 
 
-def caso_finalizado(client: httpx.Client) -> str:
+def caso_finalizado(client: httpx.Client, docente: str = "docente_2") -> str:
     pid = iniciar_instancia(client, {"cupo_estimado": 20, "duracion_horas": 24})
     for t in tareas_instancia(client, pid):
         if t["taskDefinitionKey"] == "Propuesta":
@@ -141,10 +201,14 @@ def caso_finalizado(client: httpx.Client) -> str:
     enviar_mensaje(client, pid, "Aceptacion", {"fechaCurso": "2020-01-01T09:00:00Z"})
     time.sleep(0.3)
     senialar_nomina(client, pid)
-    for _ in range(10):
+
+    for _ in range(40):
+        if esta_finalizada(client, pid):
+            break
         pendientes = tareas_instancia(client, pid)
         if not pendientes:
-            break
+            time.sleep(1.0)
+            continue
         for t in pendientes:
             key = t["taskDefinitionKey"]
             if key == "Lista":
@@ -167,23 +231,35 @@ def caso_finalizado(client: httpx.Client) -> str:
                 completar_tarea(client, t["id"], "admin_2")
             elif key == "Activity_1018bdz":
                 completar_tarea(
-                    client, t["id"], "jefe_docente", {"docenteSeleccionado": "docente_2"}
+                    client, t["id"], "jefe_docente", {"docenteSeleccionado": docente}
                 )
             elif key == "Dictar":
-                completar_tarea(client, t["id"], "docente_2")
+                completar_tarea(client, t["id"], docente)
             elif key == "Informe":
                 completar_tarea(client, t["id"], "jefe_docente")
             elif key == "EnviarInforme":
-                completar_tarea(client, t["id"], "jefe_admin")
-        time.sleep(0.2)
+                completar_tarea(
+                    client, t["id"], "jefe_admin", {"resultadoProceso": "finalizado"}
+                )
+            elif key == "Activity_1m08pcl":
+                completar_tarea(client, t["id"], "admin_2")
+        time.sleep(0.5)
     return pid
 
 
 def main() -> None:
-    with httpx.Client(auth=AUTH, timeout=15.0) as client:
-        print("Rechazado:", caso_rechazado(client))
-        print("Cancelado en preparacion:", caso_cancelado_en_preparacion(client))
-        print("Finalizado completo:", caso_finalizado(client))
+    with httpx.Client(auth=AUTH, timeout=20.0) as client:
+        limpiar_activas(client)
+        for i in range(2):
+            print(f"No viable #{i+1}:", caso_no_viable(client))
+        for i in range(2):
+            print(f"Rechazado #{i+1}:", caso_rechazado(client))
+        for i in range(2):
+            print(f"Cerrado sin respuesta #{i+1}:", caso_cerrado_sin_respuesta(client))
+        for i in range(2):
+            print(f"Cancelado #{i+1}:", caso_cancelado_en_preparacion(client))
+        for i, doc in enumerate(["docente_2", "docente_1", "docente_2", "docente_1"], 1):
+            print(f"Finalizado #{i}:", caso_finalizado(client, docente=doc))
 
 
 if __name__ == "__main__":

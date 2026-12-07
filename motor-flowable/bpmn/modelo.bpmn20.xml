@@ -211,24 +211,6 @@
         <bpmn:incoming>s12</bpmn:incoming>
       </bpmn:endEvent>
 
-      <bpmn:subProcess id="Activity_048d5em" name="Cancelacion" triggeredByEvent="true">
-        <bpmn:startEvent id="Event_1g4xmqo" name="Recibir Cancelacion">
-          <bpmn:outgoing>Flow_099pqle</bpmn:outgoing>
-          <bpmn:messageEventDefinition id="MessageEventDefinition_1avzsle" messageRef="Msg_cancel" />
-        </bpmn:startEvent>
-        <bpmn:intermediateThrowEvent id="Event_1rvo4k6">
-          <bpmn:incoming>Flow_099pqle</bpmn:incoming>
-          <bpmn:outgoing>Flow_0h5si5f</bpmn:outgoing>
-          <bpmn:compensateEventDefinition id="CompensateEventDefinition_0vae6de" />
-        </bpmn:intermediateThrowEvent>
-        <bpmn:endEvent id="Event_0snigbc">
-          <bpmn:incoming>Flow_0h5si5f</bpmn:incoming>
-          <bpmn:errorEventDefinition id="ErrorEventDefinition_0dmehr3" errorRef="Err_Cancelacion" />
-        </bpmn:endEvent>
-        <bpmn:sequenceFlow id="Flow_099pqle" sourceRef="Event_1g4xmqo" targetRef="Event_1rvo4k6" />
-        <bpmn:sequenceFlow id="Flow_0h5si5f" sourceRef="Event_1rvo4k6" targetRef="Event_0snigbc" />
-      </bpmn:subProcess>
-
       <bpmn:sequenceFlow id="s1" sourceRef="SubInicio" targetRef="ParInicio" />
       <bpmn:sequenceFlow id="s2" sourceRef="ParInicio" targetRef="Nomina" />
       <bpmn:sequenceFlow id="s5" sourceRef="ParInicio" targetRef="Material" />
@@ -257,10 +239,16 @@
       <bpmn:association id="Association_0oqohax" associationDirection="One" sourceRef="Event_1ypcc1j" targetRef="Activity_1m08pcl" />
     </bpmn:subProcess>
 
-    <bpmn:boundaryEvent id="Event_0farfur" attachedToRef="Preparar">
-      <bpmn:outgoing>Flow_1ymw5qe</bpmn:outgoing>
-      <bpmn:errorEventDefinition id="ErrorEventDefinition_1dbg61w" errorRef="Err_Cancelacion" />
+    <bpmn:boundaryEvent id="Event_0farfur" name="Recibir Cancelacion" attachedToRef="Preparar">
+      <bpmn:outgoing>Flow_099pqle</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1avzsle" messageRef="Msg_cancel" />
     </bpmn:boundaryEvent>
+    <bpmn:intermediateThrowEvent id="Event_1rvo4k6" name="Compensar recursos">
+      <bpmn:incoming>Flow_099pqle</bpmn:incoming>
+      <bpmn:outgoing>Flow_1ymw5qe</bpmn:outgoing>
+      <bpmn:compensateEventDefinition id="CompensateEventDefinition_0vae6de" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:sequenceFlow id="Flow_099pqle" sourceRef="Event_0farfur" targetRef="Event_1rvo4k6" />
 
     <bpmn:serviceTask id="Activity_12e0et1" name="Notificar Cierre" flowable:class="curso.flowable.NotificacionSimpleDelegate">
       <bpmn:incoming>Flow_1ymw5qe</bpmn:incoming>
