@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Solicitar Capacitación{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Solicitud de Curso de Capacitación</h1>
+  <p class="muted">Complete los datos de su empresa y del curso requerido.</p>
+
+  {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+  {% endif %}
+
+  {% if resultado %}
+    {% if resultado.no_viable %}
+      <div class="alert alert-warning">
+        <strong>Solicitud registrada — No viable</strong><br />
+        ID de solicitud (curso): <code>{{ resultado.curso_id }}</code><br />
+        ID de instancia en Flowable: <code>{{ resultado.process_instance_id }}</code><br />
+        La solicitud fue evaluada automáticamente y cerrada como <strong>no viable</strong>.
+      </div>
+    {% else %}
+      <div class="alert alert-success">
+        <strong>Solicitud registrada correctamente</strong><br />
+        ID de solicitud (curso): <code>{{ resultado.curso_id }}</code><br />
+        ID de instancia en Flowable: <code>{{ resultado.process_instance_id }}</code><br />
+        Su solicitud ingresó al circuito de evaluación y elaboración de propuesta.
+      </div>
+    {% endif %}
+  {% endif %}
+
+  <form method="post" action="/solicitudes">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="empresa_nombre">Empresa *</label>
+        <input id="empresa_nombre" name="empresa_nombre" type="text" required />
+      </div>
+      <div class="form-group">
+        <label for="contacto_nombre">Persona de contacto *</label>
+        <input id="contacto_nombre" name="contacto_nombre" type="text" required />
+      </div>
+      <div class="form-group">
+        <label for="contacto_email">Email de contacto *</label>
+        <input id="contacto_email" name="contacto_email" type="email" required />
+      </div>
+      <div class="form-group">
+        <label for="contacto_telefono">Teléfono</label>
+        <input id="contacto_telefono" name="contacto_telefono" type="text" />
+      </div>
+      <div class="form-group full">
+        <label for="curso_nombre">Temática / Nombre del curso *</label>
+        <input id="curso_nombre" name="curso_nombre" type="text" required />
+      </div>
+      <div class="form-group full">
+        <label for="descripcion">Descripción *</label>
+        <textarea id="descripcion" name="descripcion" rows="3" required></textarea>
+      </div>
+      <div class="form-group">
+        <label for="cantidad_participantes">Cantidad estimada de participantes *</label>
+        <input id="cantidad_participantes" name="cantidad_participantes" type="number" min="1" required />
+      </div>
+      <div class="form-group">
+        <label for="fechas_preferidas">Fechas preferidas *</label>
+        <input id="fechas_preferidas" name="fechas_preferidas" type="text" placeholder="Ej: Marzo 2026" required />
+      </div>
+    </div>
+    <button class="btn" type="submit">Enviar solicitud</button>
+  </form>
+</div>
+{% endblock %}

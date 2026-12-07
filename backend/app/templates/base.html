@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Gestión de Cursos{% endblock %}</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a class="brand" href="/">Institución de Capacitación</a>
+    <div>
+      <a href="/">Solicitar Curso</a>
+      <a href="/empresa/cursos">Portal Empresas</a>
+      {% if sesion and sesion.rol == "empresa" %}
+        <a href="/empresa/logout">Salir ({{ sesion.usuario }})</a>
+      {% endif %}
+    </div>
+  </nav>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

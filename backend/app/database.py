@@ -140,3 +140,132 @@ def listar_cursos_bd() -> list[dict]:
             )
         ).mappings().all()
         return [dict(f) for f in filas]
+
+
+def crear_solicitud_publica(
+    empresa_nombre: str,
+    contacto_nombre: str,
+    contacto_email: str,
+    contacto_telefono: str | None,
+    curso_nombre: str,
+    descripcion: str,
+    cantidad_participantes: int,
+    fechas_preferidas: str,
+    iniciar_flowable_fn,
+) -> dict:
+    """Crea empresa (si no existe) y curso en una transacción atómica.
+    Si iniciar_flowable_fn falla, hace rollback automático para no dejar cursos huérfanos.
+    """
+    with engine.begin() as conn:
+        empresa_row = conn.execute(
+            text(
+                "SELECT id FROM empresas WHERE LOWER(TRIM(nombre)) = LOWER(TRIM(:nombre)) LIMIT 1"
+            ),
+            {"nombre": empresa_nombre},
+        ).fetchone()
+
+        if empresa_row:
+            empresa_id = empresa_row[0]
+        else:
+            empresa_id = conn.execute(
+                text(
+                    """
+                    INSERT INTO empresas (nombre, contacto_nombre, contacto_email, contacto_telefono)
+                    VALUES (:nombre, :contacto_nombre, :contacto_email, :contacto_telefono)
+                    RETURNING id
+                    """
+                ),
+                {
+                    "nombre": empresa_nombre.strip(),
+                    "contacto_nombre": contacto_nombre.strip(),
+                    "contacto_email": contacto_email.strip(),
+                    "contacto_telefono": contacto_telefono.strip() if contacto_telefono else None,
+                },
+            ).scalar_one()
+
+        curso_id = conn.execute(
+            text(
+                """
+                INSERT INTO cursos (
+                    empresa_id, nombre, descripcion, cantidad_participantes, fechas_preferidas
+                )
+                VALUES (
+                    :empresa_id, :nombre, :descripcion, :cantidad_participantes, :fechas_preferidas
+                )
+                RETURNING id
+                """
+            ),
+            {
+                "empresa_id": empresa_id,
+                "nombre": curso_nombre.strip(),
+                "descripcion": descripcion.strip(),
+                "cantidad_participantes": cantidad_participantes,
+                "fechas_preferidas": fechas_preferidas.strip(),
+            },
+        ).scalar_one()
+
+        instancia = iniciar_flowable_fn(
+            empresa_id=empresa_id,
+            curso_id=curso_id,
+            cupo_estimado=cantidad_participantes,
+        )
+        pid = instancia["id"]
+
+        conn.execute(
+            text("UPDATE cursos SET process_instance_id = :pid WHERE id = :curso_id"),
+            {"pid": pid, "curso_id": curso_id},
+        )
+
+    return {
+        "empresa_id": empresa_id,
+        "curso_id": curso_id,
+        "process_instance_id": pid,
+        "instancia": instancia,
+    }
+
+
+def autenticar_empresa(usuario: str, clave: str) -> dict | None:
+    """Valida credenciales de empresa contra empresas.usuario y empresas.clave_hash."""
+    with engine.connect() as conn:
+        row = conn.execute(
+            text(
+                """
+                SELECT id, nombre, usuario, clave_hash
+                FROM empresas
+                WHERE usuario = :usuario
+                LIMIT 1
+                """
+            ),
+            {"usuario": usuario.strip()},
+        ).mappings().first()
+
+    if not row or not row["clave_hash"]:
+        return None
+    if clave != row["clave_hash"]:
+        return None
+    return {"id": row["id"], "nombre": row["nombre"], "usuario": row["usuario"]}
+
+
+def listar_cursos_por_empresa(empresa_id: int) -> list[dict]:
+    with engine.connect() as conn:
+        filas = conn.execute(
+            text(
+                """
+                SELECT
+                    id,
+                    empresa_id,
+                    process_instance_id,
+                    nombre,
+                    descripcion,
+                    cantidad_participantes,
+                    fechas_preferidas,
+                    fechas
+                FROM cursos
+                WHERE empresa_id = :empresa_id
+                  AND process_instance_id IS NOT NULL
+                ORDER BY id DESC
+                """
+            ),
+            {"empresa_id": empresa_id},
+        ).mappings().all()
+        return [dict(f) for f in filas]

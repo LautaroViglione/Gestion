@@ -27,7 +27,7 @@ def iniciar_proceso_curso(
         variables.append({"name": "empresa_id", "value": empresa_id})
 
     payload = {
-        "processDefinitionKey": "gestion_cursos",
+        "processDefinitionKey": "organizacion_cursos",
         "variables": variables,
     }
     with httpx.Client(timeout=10.0) as client:
@@ -44,7 +44,7 @@ def listar_tareas_pendientes(
     grupo: str | None = None,
     process_instance_id: str | None = None,
 ) -> list[dict]:
-    params: dict = {"processDefinitionKey": "gestion_cursos", "size": 100}
+    params: dict = {"processDefinitionKey": "organizacion_cursos", "size": 100}
     if grupo:
         params["candidateGroup"] = grupo
     if process_instance_id:
@@ -136,3 +136,90 @@ def cancelar_curso_en_flowable(process_instance_id: str) -> dict:
         )
         disparo.raise_for_status()
         return {"process_instance_id": process_instance_id, "cancelacion_enviada": True}
+
+
+def _vars_a_dict(variables: list[dict] | None) -> dict:
+    return {v["name"]: v.get("value") for v in (variables or []) if "name" in v}
+
+
+def obtener_estado_detallado_curso(process_instance_id: str) -> dict:
+    """Consulta en Flowable el estado real de un curso para el Portal Empresas (4.1.2).
+    Devuelve habilitado=False si aún no pasó por HabilitarAccesoEmpresaDelegate.
+    """
+    with httpx.Client(timeout=10.0) as client:
+        hist_resp = client.get(
+            f"{FLOWABLE_REST_URL}/history/historic-process-instances/{process_instance_id}",
+            auth=AUTH,
+            params={"includeProcessVariables": "true"},
+        )
+        if hist_resp.status_code == 404:
+            return {"habilitado": False, "estado": None, "actividades_preparacion": []}
+        hist_resp.raise_for_status()
+        hist = hist_resp.json()
+        variables = _vars_a_dict(hist.get("variables"))
+
+        # Si está activa, también consultamos variables en runtime por si aún no se volcaron al histórico
+        if hist.get("endTime") is None:
+            rt_vars = client.get(
+                f"{FLOWABLE_REST_URL}/runtime/process-instances/{process_instance_id}/variables",
+                auth=AUTH,
+            )
+            if rt_vars.status_code == 200:
+                variables.update(_vars_a_dict(rt_vars.json()))
+
+        if not variables.get("usuarioEmpresa"):
+            return {"habilitado": False, "estado": None, "actividades_preparacion": []}
+
+        # Instancia finalizada
+        if hist.get("endTime") is not None:
+            resultado = str(variables.get("resultadoProceso", "")).lower()
+            end_id = str(hist.get("endActivityId", "")).lower()
+            if "cancel" in resultado or "cancel" in end_id:
+                estado = "cancelado"
+            else:
+                estado = "finalizado"
+            return {"habilitado": True, "estado": estado, "actividades_preparacion": []}
+
+        # Instancia activa: consultar tareas y ejecuciones activas
+        tareas_resp = client.get(
+            f"{FLOWABLE_REST_URL}/runtime/tasks",
+            auth=AUTH,
+            params={"processInstanceId": process_instance_id, "size": 100},
+        )
+        tareas_resp.raise_for_status()
+        tareas = tareas_resp.json().get("data", [])
+
+        exec_resp = client.get(
+            f"{FLOWABLE_REST_URL}/runtime/executions",
+            auth=AUTH,
+            params={"processInstanceId": process_instance_id, "size": 100},
+        )
+        exec_resp.raise_for_status()
+        ejecuciones = exec_resp.json().get("data", [])
+
+        act_ids = {e.get("activityId") for e in ejecuciones if e.get("activityId")}
+        task_keys = {t.get("taskDefinitionKey") for t in tareas if t.get("taskDefinitionKey")}
+        todas_activas = act_ids | task_keys
+        nombres_tareas = [t.get("name") or t.get("taskDefinitionKey") for t in tareas]
+
+        # Mapeo a los 6 estados de la consigna 4.1.2
+        if any("informe" in k.lower() for k in todas_activas):
+            estado = "en elaboración del informe"
+        elif any("desarrollar" in k.lower() for k in todas_activas):
+            estado = "en desarrollo"
+        elif any("espera" in k.lower() or "inicio" in k.lower() for k in act_ids) and not tareas:
+            estado = "confirmado y pendiente de inicio"
+        else:
+            estado = "en preparación"
+
+        actividades_preparacion = []
+        if estado == "en preparación":
+            actividades_preparacion = nombres_tareas
+            if not actividades_preparacion and act_ids:
+                actividades_preparacion = sorted(act_ids)
+
+        return {
+            "habilitado": True,
+            "estado": estado,
+            "actividades_preparacion": actividades_preparacion,
+        }

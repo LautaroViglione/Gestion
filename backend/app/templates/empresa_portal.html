@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Portal Empresas — Mis Cursos{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Cursos de {{ empresa_nombre }}</h1>
+  <p class="muted">Estado en tiempo real consultado desde el motor de procesos Flowable.</p>
+
+  {% if not cursos %}
+    <p>No hay cursos habilitados para esta empresa todavía.</p>
+  {% else %}
+    <table>
+      <thead>
+        <tr>
+          <th>Curso</th>
+          <th>Participantes</th>
+          <th>Fechas</th>
+          <th>Estado</th>
+          <th>Actividades en preparación</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cursos %}
+          <tr>
+            <td>
+              <strong>{{ c.nombre }}</strong><br />
+              <span class="muted">Instancia: {{ c.process_instance_id }}</span>
+            </td>
+            <td>{{ c.cantidad_participantes }}</td>
+            <td>{{ c.fechas or c.fechas_preferidas }}</td>
+            <td><span class="badge">{{ c.estado }}</span></td>
+            <td>
+              {% if c.estado == "en preparación" and c.actividades_preparacion %}
+                <ul style="margin: 0; padding-left: 1.1rem;">
+                  {% for act in c.actividades_preparacion %}
+                    <li>{{ act }}</li>
+                  {% endfor %}
+                </ul>
+              {% elif c.estado == "en preparación" %}
+                <span class="muted">Sin tareas pendientes</span>
+              {% else %}
+                <span class="muted">—</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</div>
+{% endblock %}
