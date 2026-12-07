@@ -1,188 +1,368 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
-             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-             xmlns:flowable="http://flowable.org/bpmn"
-             typeLanguage="http://www.w3.org/2001/XMLSchema"
-             expressionLanguage="http://www.w3.org/1999/XPath"
-             targetNamespace="http://www.flowable.org/processdef">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:flowable="http://flowable.org/bpmn"
+                  id="Definitions_Cursos"
+                  targetNamespace="https://unrc.edu.ar/bpmn/cursos">
+  <bpmn:message id="Msg_sol" name="Solicitud de curso" />
+  <bpmn:message id="Msg_acepta" name="Aceptacion" />
+  <bpmn:message id="Msg_rechaza" name="Rechazo" />
+  <bpmn:message id="Msg_mod" name="Solicitud de modificaciones" />
+  <bpmn:message id="Msg_cancel" name="Cancelacion" />
+  <bpmn:error id="Err_Cancelacion" name="ErrorCancelacion" errorCode="CANCELACION_CURSO" />
+  <bpmn:error id="Err_SinAulas" name="ErrorSinAulas" errorCode="SIN_AULAS" />
 
-    <message id="msg_cancelar_curso" name="cancelar_curso"/>
+  <bpmn:process id="gestion_cursos" name="Organizar curso de capacitacion" isExecutable="true">
+    <bpmn:extensionElements>
+      <flowable:executionListener event="end" class="curso.flowable.FinProcesoListener" />
+    </bpmn:extensionElements>
 
-    <process id="gestion_cursos" name="Gestion de Cursos" isExecutable="true">
-        <extensionElements>
-            <flowable:executionListener event="start" class="ar.edu.unrc.gestion.flowable.AuditoriaProcesoListener"/>
-            <flowable:executionListener event="end" class="ar.edu.unrc.gestion.flowable.AuditoriaProcesoListener"/>
-        </extensionElements>
+    <bpmn:startEvent id="Inicio" name="Solicitud recibida">
+      <bpmn:outgoing>Flow_0g8vm9l</bpmn:outgoing>
+    </bpmn:startEvent>
 
-        <startEvent id="inicio" name="Inicio"/>
+    <bpmn:serviceTask id="Activity_1xw400l" name="Evaluar Viabilidad" flowable:type="dmn">
+      <bpmn:extensionElements>
+        <flowable:field name="decisionTableReferenceKey"><flowable:string>viabilidad_curso</flowable:string></flowable:field>
+        <flowable:field name="fallbackToDefaultTenant"><flowable:string>true</flowable:string></flowable:field>
+        <flowable:executionListener event="start" class="curso.flowable.ContarInstanciasListener" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0g8vm9l</bpmn:incoming>
+      <bpmn:outgoing>Flow_0kbnm1d</bpmn:outgoing>
+    </bpmn:serviceTask>
 
-        <sequenceFlow id="flujo_1" sourceRef="inicio" targetRef="verificar_extension"/>
+    <bpmn:exclusiveGateway id="Gateway_10gftrn" name="Es viable?">
+      <bpmn:incoming>Flow_0kbnm1d</bpmn:incoming>
+      <bpmn:outgoing>Flow_0k38d9g</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0w8xn3l</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
 
-        <serviceTask id="verificar_extension"
-                     name="Verificar Extension JAR"
-                     flowable:class="ar.edu.unrc.gestion.flowable.PingDelegate"/>
+    <bpmn:serviceTask id="Activity_0iibzwu" name="Notificar Decision" flowable:class="curso.flowable.NotificacionSimpleDelegate">
+      <bpmn:incoming>Flow_0w8xn3l</bpmn:incoming>
+      <bpmn:outgoing>Flow_00ve97r</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Event_18edb9q">
+      <bpmn:incoming>Flow_00ve97r</bpmn:incoming>
+    </bpmn:endEvent>
 
-        <sequenceFlow id="flujo_2" sourceRef="verificar_extension" targetRef="evaluar_viabilidad_dmn"/>
+    <bpmn:userTask id="Propuesta" name="Registrar y Elaborar propuesta" flowable:assignee="jefe_admin">
+      <bpmn:incoming>Flow_0k38d9g</bpmn:incoming>
+      <bpmn:outgoing>main2</bpmn:outgoing>
+    </bpmn:userTask>
 
-        <serviceTask id="evaluar_viabilidad_dmn"
-                     name="Evaluar Viabilidad Automatica (DMN)"
-                     flowable:type="dmn">
-            <extensionElements>
-                <flowable:field name="decisionTableReferenceKey">
-                    <flowable:string><![CDATA[viabilidad_curso]]></flowable:string>
-                </flowable:field>
-                <flowable:field name="decisionTaskThrowErrorOnNoHits">
-                    <flowable:string><![CDATA[false]]></flowable:string>
-                </flowable:field>
-            </extensionElements>
-        </serviceTask>
+    <bpmn:serviceTask id="Enviar" name="Enviar propuesta" flowable:class="curso.flowable.NotificacionSimpleDelegate">
+      <bpmn:incoming>main2</bpmn:incoming>
+      <bpmn:incoming>Flow_0upbxn5</bpmn:incoming>
+      <bpmn:outgoing>main3</bpmn:outgoing>
+    </bpmn:serviceTask>
 
-        <sequenceFlow id="flujo_3" sourceRef="evaluar_viabilidad_dmn" targetRef="gateway_viabilidad"/>
+    <bpmn:eventBasedGateway id="Esperar" name="Esperar respuesta">
+      <bpmn:incoming>VolverEsperar</bpmn:incoming>
+      <bpmn:incoming>main3</bpmn:incoming>
+      <bpmn:outgoing>wait0</bpmn:outgoing>
+      <bpmn:outgoing>wait1</bpmn:outgoing>
+      <bpmn:outgoing>wait2</bpmn:outgoing>
+      <bpmn:outgoing>wait3</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
 
-        <exclusiveGateway id="gateway_viabilidad" name="Es viable?"/>
+    <bpmn:intermediateCatchEvent id="Modificar" name="Modificaciones">
+      <bpmn:incoming>wait2</bpmn:incoming>
+      <bpmn:outgoing>ModificarProp</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Def_Modificar" messageRef="Msg_mod" />
+    </bpmn:intermediateCatchEvent>
 
-        <sequenceFlow id="flujo_no_viable" name="No viable" sourceRef="gateway_viabilidad" targetRef="fin_rechazado">
-            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${!viable}]]></conditionExpression>
-        </sequenceFlow>
+    <bpmn:userTask id="Revisar" name="Revisar propuesta" flowable:assignee="jefe_admin">
+      <bpmn:incoming>ModificarProp</bpmn:incoming>
+      <bpmn:outgoing>Flow_0upbxn5</bpmn:outgoing>
+    </bpmn:userTask>
 
-        <sequenceFlow id="flujo_viable" name="Viable" sourceRef="gateway_viabilidad" targetRef="redactar_acuerdo">
-            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${viable}]]></conditionExpression>
-        </sequenceFlow>
+    <bpmn:intermediateCatchEvent id="Plazo" name="5 dias">
+      <bpmn:incoming>wait3</bpmn:incoming>
+      <bpmn:outgoing>PlazoLimite</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Def_Plazo">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">${plazoRecordatorio != null ? plazoRecordatorio : 'P5D'}</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
 
-        <!-- Etapa 1: Acuerdo y firma -->
-        <userTask id="redactar_acuerdo"
-                  name="Redactar Acuerdo con Empresa"
-                  flowable:candidateGroups="administracion">
-            <extensionElements>
-                <flowable:taskListener event="create" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
-                <flowable:taskListener event="complete" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
-            </extensionElements>
-        </userTask>
+    <bpmn:exclusiveGateway id="Limite" name="Se enviaron 2 recordatorios?">
+      <bpmn:incoming>PlazoLimite</bpmn:incoming>
+      <bpmn:outgoing>SinRespuesta</bpmn:outgoing>
+      <bpmn:outgoing>OtroRecord</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
 
-        <sequenceFlow id="flujo_4" sourceRef="redactar_acuerdo" targetRef="firmar_acuerdo"/>
+    <bpmn:serviceTask id="Recordatorio" name="Enviar recordatorio" flowable:class="curso.flowable.NotificacionSimpleDelegate">
+      <bpmn:incoming>OtroRecord</bpmn:incoming>
+      <bpmn:outgoing>VolverEsperar</bpmn:outgoing>
+    </bpmn:serviceTask>
 
-        <userTask id="firmar_acuerdo"
-                  name="Revisar y Firmar Acuerdo"
-                  flowable:candidateGroups="docentes">
-            <extensionElements>
-                <flowable:taskListener event="create" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
-                <flowable:taskListener event="complete" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
-            </extensionElements>
-        </userTask>
+    <bpmn:intermediateCatchEvent id="Rechazar" name="Rechazo">
+      <bpmn:incoming>wait1</bpmn:incoming>
+      <bpmn:outgoing>Rechazado</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Def_Rechazar" messageRef="Msg_rechaza" />
+    </bpmn:intermediateCatchEvent>
 
-        <sequenceFlow id="flujo_5" sourceRef="firmar_acuerdo" targetRef="gateway_acuerdo"/>
+    <bpmn:userTask id="Archivar" name="Archivar solicitud" flowable:assignee="jefe_admin">
+      <bpmn:incoming>Rechazado</bpmn:incoming>
+      <bpmn:incoming>SinRespuesta</bpmn:incoming>
+      <bpmn:outgoing>CerrarSolicitud</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="FinSinCurso" name="Solicitud cerrada">
+      <bpmn:incoming>CerrarSolicitud</bpmn:incoming>
+    </bpmn:endEvent>
 
-        <exclusiveGateway id="gateway_acuerdo" name="Acuerdo firmado?"/>
+    <bpmn:intermediateCatchEvent id="Aceptar" name="Aceptacion">
+      <bpmn:incoming>wait0</bpmn:incoming>
+      <bpmn:outgoing>Flow_05hw5hu</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Def_Aceptar" messageRef="Msg_acepta" />
+    </bpmn:intermediateCatchEvent>
 
-        <sequenceFlow id="flujo_acuerdo_no" name="Acuerdo rechazado" sourceRef="gateway_acuerdo" targetRef="fin_acuerdo_rechazado">
-            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${!acuerdo_aprobado}]]></conditionExpression>
-        </sequenceFlow>
+    <bpmn:serviceTask id="Activity_1eg7zcl" name="Habilitar acceso de la empresa" flowable:class="curso.flowable.HabilitarAccesoEmpresaDelegate">
+      <bpmn:incoming>Flow_05hw5hu</bpmn:incoming>
+      <bpmn:outgoing>Flow_1ffpwga</bpmn:outgoing>
+    </bpmn:serviceTask>
 
-        <sequenceFlow id="flujo_acuerdo_si" name="Acuerdo aprobado" sourceRef="gateway_acuerdo" targetRef="subproceso_preparacion">
-            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${acuerdo_aprobado}]]></conditionExpression>
-        </sequenceFlow>
+    <bpmn:subProcess id="Preparar" name="Preparar curso">
+      <bpmn:incoming>Flow_1ffpwga</bpmn:incoming>
+      <bpmn:outgoing>Preparado</bpmn:outgoing>
 
-        <!-- Etapa 2: Subproceso de Preparacion Paralela con Compensacion -->
-        <subProcess id="subproceso_preparacion" name="Preparacion del Curso">
-            <startEvent id="sub_inicio" name="Inicio Preparacion"/>
+      <bpmn:startEvent id="SubInicio">
+        <bpmn:outgoing>s1</bpmn:outgoing>
+      </bpmn:startEvent>
 
-            <sequenceFlow id="sub_flujo_1" sourceRef="sub_inicio" targetRef="fork_preparacion"/>
+      <bpmn:parallelGateway id="ParInicio" name="Preparacion en paralelo">
+        <bpmn:incoming>s1</bpmn:incoming>
+        <bpmn:outgoing>s2</bpmn:outgoing>
+        <bpmn:outgoing>s5</bpmn:outgoing>
+        <bpmn:outgoing>s6</bpmn:outgoing>
+      </bpmn:parallelGateway>
 
-            <parallelGateway id="fork_preparacion" name="Inicio Preparacion Paralela"/>
+      <bpmn:receiveTask id="Nomina" name="Recibir nomina">
+        <bpmn:incoming>s2</bpmn:incoming>
+        <bpmn:outgoing>Flow_1j917g3</bpmn:outgoing>
+      </bpmn:receiveTask>
 
-            <sequenceFlow id="flujo_prep_docentes" sourceRef="fork_preparacion" targetRef="preparar_programa_materiales"/>
-            <sequenceFlow id="flujo_prep_admin" sourceRef="fork_preparacion" targetRef="gestionar_logistica_inscripcion"/>
+      <bpmn:userTask id="Lista" name="Confeccionar lista definitiva" flowable:candidateGroups="administracion">
+        <bpmn:extensionElements>
+          <flowable:taskListener event="create" class="curso.flowable.AsignarTarea" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_1j917g3</bpmn:incoming>
+        <bpmn:outgoing>Flow_1q09oq9</bpmn:outgoing>
+      </bpmn:userTask>
 
-            <userTask id="preparar_programa_materiales"
-                      name="Preparar Programa y Materiales"
-                      flowable:candidateGroups="docentes">
-                <extensionElements>
-                    <flowable:taskListener event="create" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
-                    <flowable:taskListener event="complete" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
-                </extensionElements>
-            </userTask>
+      <bpmn:userTask id="Material" name="Preparar materiales" flowable:candidateGroups="docentes">
+        <bpmn:incoming>s5</bpmn:incoming>
+        <bpmn:outgoing>Flow_0pbsav2</bpmn:outgoing>
+      </bpmn:userTask>
 
-            <boundaryEvent id="boundary_comp_docentes"
-                           attachedToRef="preparar_programa_materiales"
-                           cancelActivity="false">
-                <compensateEventDefinition/>
-            </boundaryEvent>
+      <bpmn:userTask id="Activity_12i2hpf" name="Evaluar Recursos" flowable:candidateGroups="administracion">
+        <bpmn:incoming>s6</bpmn:incoming>
+        <bpmn:outgoing>Flow_0r6hcyb</bpmn:outgoing>
+      </bpmn:userTask>
 
-            <userTask id="compensar_programa_materiales"
-                      name="Archivar Materiales Cancelados"
-                      isForCompensation="true"
-                      flowable:candidateGroups="docentes">
-                <extensionElements>
-                    <flowable:taskListener event="create" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
-                    <flowable:taskListener event="complete" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
-                </extensionElements>
-            </userTask>
+      <bpmn:inclusiveGateway id="OrInicio" name="Recursos necesarios">
+        <bpmn:incoming>Flow_0r6hcyb</bpmn:incoming>
+        <bpmn:outgoing>or0</bpmn:outgoing>
+        <bpmn:outgoing>or1</bpmn:outgoing>
+        <bpmn:outgoing>or2</bpmn:outgoing>
+      </bpmn:inclusiveGateway>
 
-            <userTask id="gestionar_logistica_inscripcion"
-                      name="Gestionar Logistica e Inscripcion"
-                      flowable:candidateGroups="administracion">
-                <extensionElements>
-                    <flowable:taskListener event="create" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
-                    <flowable:taskListener event="complete" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
-                </extensionElements>
-            </userTask>
+      <bpmn:serviceTask id="Aula" name="Reservar aula" flowable:class="curso.flowable.ReservarAulaDelegate">
+        <bpmn:incoming>or0</bpmn:incoming>
+        <bpmn:outgoing>oj0</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:boundaryEvent id="Event_0rm0c02" attachedToRef="Aula">
+        <bpmn:compensateEventDefinition id="CompensateEventDefinition_10syb4w" />
+      </bpmn:boundaryEvent>
+      <bpmn:serviceTask id="Activity_16zz91p" name="Liberar Aula" isForCompensation="true" flowable:class="curso.flowable.LiberarAulaDelegate" />
 
-            <boundaryEvent id="boundary_comp_admin"
-                           attachedToRef="gestionar_logistica_inscripcion"
-                           cancelActivity="false">
-                <compensateEventDefinition/>
-            </boundaryEvent>
+      <bpmn:userTask id="Virtual" name="Solicitar Aula Virtual" flowable:candidateGroups="administracion">
+        <bpmn:incoming>or1</bpmn:incoming>
+        <bpmn:outgoing>oj1</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:boundaryEvent id="Event_1gsyqer" attachedToRef="Virtual">
+        <bpmn:compensateEventDefinition id="CompensateEventDefinition_1n13dna" />
+      </bpmn:boundaryEvent>
+      <bpmn:serviceTask id="Activity_02hrooc" name="Liberar Aula Virtual" isForCompensation="true" flowable:class="curso.flowable.LiberarAulaVirtualDelegate" />
 
-            <userTask id="compensar_logistica_inscripcion"
-                      name="Notificar Baja y Liberar Aula"
-                      isForCompensation="true"
-                      flowable:candidateGroups="administracion">
-                <extensionElements>
-                    <flowable:taskListener event="create" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
-                    <flowable:taskListener event="complete" class="ar.edu.unrc.gestion.flowable.AuditoriaTareaListener"/>
-                </extensionElements>
-            </userTask>
+      <bpmn:userTask id="Equipo" name="Contratar equipamiento" flowable:candidateGroups="administracion">
+        <bpmn:incoming>or2</bpmn:incoming>
+        <bpmn:outgoing>oj2</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:boundaryEvent id="Event_1ypcc1j" attachedToRef="Equipo">
+        <bpmn:compensateEventDefinition id="CompensateEventDefinition_1weqaul" />
+      </bpmn:boundaryEvent>
+      <bpmn:userTask id="Activity_1m08pcl" name="Liberar Equipamiento" isForCompensation="true" flowable:candidateGroups="administracion" />
 
-            <sequenceFlow id="flujo_join_docentes" sourceRef="preparar_programa_materiales" targetRef="join_preparacion"/>
-            <sequenceFlow id="flujo_join_admin" sourceRef="gestionar_logistica_inscripcion" targetRef="join_preparacion"/>
+      <bpmn:inclusiveGateway id="OrFin" name="Todos los recursos seleccionados listos">
+        <bpmn:incoming>oj0</bpmn:incoming>
+        <bpmn:incoming>oj1</bpmn:incoming>
+        <bpmn:incoming>oj2</bpmn:incoming>
+        <bpmn:outgoing>s11</bpmn:outgoing>
+      </bpmn:inclusiveGateway>
 
-            <parallelGateway id="join_preparacion" name="Fin Preparacion Paralela"/>
+      <bpmn:parallelGateway id="ParFin" name="Preparacion completa">
+        <bpmn:incoming>s11</bpmn:incoming>
+        <bpmn:incoming>Flow_1q09oq9</bpmn:incoming>
+        <bpmn:incoming>Flow_0pbsav2</bpmn:incoming>
+        <bpmn:outgoing>s12</bpmn:outgoing>
+      </bpmn:parallelGateway>
 
-            <sequenceFlow id="sub_flujo_fin" sourceRef="join_preparacion" targetRef="sub_fin"/>
+      <bpmn:endEvent id="SubFin">
+        <bpmn:incoming>s12</bpmn:incoming>
+      </bpmn:endEvent>
 
-            <endEvent id="sub_fin" name="Fin Preparacion"/>
+      <bpmn:subProcess id="Activity_048d5em" name="Cancelacion" triggeredByEvent="true">
+        <bpmn:startEvent id="Event_1g4xmqo" name="Recibir Cancelacion">
+          <bpmn:outgoing>Flow_099pqle</bpmn:outgoing>
+          <bpmn:messageEventDefinition id="MessageEventDefinition_1avzsle" messageRef="Msg_cancel" />
+        </bpmn:startEvent>
+        <bpmn:intermediateThrowEvent id="Event_1rvo4k6">
+          <bpmn:incoming>Flow_099pqle</bpmn:incoming>
+          <bpmn:outgoing>Flow_0h5si5f</bpmn:outgoing>
+          <bpmn:compensateEventDefinition id="CompensateEventDefinition_0vae6de" />
+        </bpmn:intermediateThrowEvent>
+        <bpmn:endEvent id="Event_0snigbc">
+          <bpmn:incoming>Flow_0h5si5f</bpmn:incoming>
+          <bpmn:errorEventDefinition id="ErrorEventDefinition_0dmehr3" errorRef="Err_Cancelacion" />
+        </bpmn:endEvent>
+        <bpmn:sequenceFlow id="Flow_099pqle" sourceRef="Event_1g4xmqo" targetRef="Event_1rvo4k6" />
+        <bpmn:sequenceFlow id="Flow_0h5si5f" sourceRef="Event_1rvo4k6" targetRef="Event_0snigbc" />
+      </bpmn:subProcess>
 
-            <association id="asoc_comp_docentes"
-                         associationDirection="One"
-                         sourceRef="boundary_comp_docentes"
-                         targetRef="compensar_programa_materiales"/>
-            <association id="asoc_comp_admin"
-                         associationDirection="One"
-                         sourceRef="boundary_comp_admin"
-                         targetRef="compensar_logistica_inscripcion"/>
-        </subProcess>
+      <bpmn:sequenceFlow id="s1" sourceRef="SubInicio" targetRef="ParInicio" />
+      <bpmn:sequenceFlow id="s2" sourceRef="ParInicio" targetRef="Nomina" />
+      <bpmn:sequenceFlow id="s5" sourceRef="ParInicio" targetRef="Material" />
+      <bpmn:sequenceFlow id="s6" sourceRef="ParInicio" targetRef="Activity_12i2hpf" />
+      <bpmn:sequenceFlow id="Flow_1j917g3" sourceRef="Nomina" targetRef="Lista" />
+      <bpmn:sequenceFlow id="Flow_1q09oq9" sourceRef="Lista" targetRef="ParFin" />
+      <bpmn:sequenceFlow id="Flow_0pbsav2" sourceRef="Material" targetRef="ParFin" />
+      <bpmn:sequenceFlow id="Flow_0r6hcyb" sourceRef="Activity_12i2hpf" targetRef="OrInicio" />
+      <bpmn:sequenceFlow id="or0" name="Presencial" sourceRef="OrInicio" targetRef="Aula">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${requiereAula == true}</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="oj0" sourceRef="Aula" targetRef="OrFin" />
+      <bpmn:sequenceFlow id="or1" name="Virtual" sourceRef="OrInicio" targetRef="Virtual">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${requierePlataforma == true}</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="oj1" sourceRef="Virtual" targetRef="OrFin" />
+      <bpmn:sequenceFlow id="or2" name="Equipamiento especial" sourceRef="OrInicio" targetRef="Equipo">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${requiereEquipamiento == true}</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="oj2" sourceRef="Equipo" targetRef="OrFin" />
+      <bpmn:sequenceFlow id="s11" sourceRef="OrFin" targetRef="ParFin" />
+      <bpmn:sequenceFlow id="s12" sourceRef="ParFin" targetRef="SubFin" />
 
-        <!-- Evento limite de cancelacion sobre el subproceso -->
-        <boundaryEvent id="evento_cancelar_curso"
-                       name="Cancelar Curso"
-                       attachedToRef="subproceso_preparacion"
-                       cancelActivity="true">
-            <messageEventDefinition messageRef="msg_cancelar_curso"/>
-        </boundaryEvent>
+      <bpmn:association id="Association_1fh67xn" associationDirection="One" sourceRef="Event_0rm0c02" targetRef="Activity_16zz91p" />
+      <bpmn:association id="Association_0f6fnvw" associationDirection="One" sourceRef="Event_1gsyqer" targetRef="Activity_02hrooc" />
+      <bpmn:association id="Association_0oqohax" associationDirection="One" sourceRef="Event_1ypcc1j" targetRef="Activity_1m08pcl" />
+    </bpmn:subProcess>
 
-        <sequenceFlow id="flujo_cancelacion" sourceRef="evento_cancelar_curso" targetRef="ejecutar_compensacion"/>
+    <bpmn:boundaryEvent id="Event_0farfur" attachedToRef="Preparar">
+      <bpmn:outgoing>Flow_1ymw5qe</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrorEventDefinition_1dbg61w" errorRef="Err_Cancelacion" />
+    </bpmn:boundaryEvent>
 
-        <intermediateThrowEvent id="ejecutar_compensacion" name="Disparar Compensacion">
-            <compensateEventDefinition/>
-        </intermediateThrowEvent>
+    <bpmn:serviceTask id="Activity_12e0et1" name="Notificar Cierre" flowable:class="curso.flowable.NotificacionSimpleDelegate">
+      <bpmn:incoming>Flow_1ymw5qe</bpmn:incoming>
+      <bpmn:outgoing>Flow_175t1j3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Event_0w2kitf">
+      <bpmn:incoming>Flow_175t1j3</bpmn:incoming>
+    </bpmn:endEvent>
 
-        <sequenceFlow id="flujo_post_compensacion" sourceRef="ejecutar_compensacion" targetRef="fin_cancelado"/>
+    <bpmn:serviceTask id="Confirmar" name="Enviar confirmacion" flowable:class="curso.flowable.NotificacionSimpleDelegate">
+      <bpmn:incoming>Preparado</bpmn:incoming>
+      <bpmn:outgoing>Flow_1topamj</bpmn:outgoing>
+    </bpmn:serviceTask>
 
-        <sequenceFlow id="flujo_fin" sourceRef="subproceso_preparacion" targetRef="fin_aprobado"/>
+    <bpmn:userTask id="Activity_1018bdz" name="Definir Docente que desarrolla el curso" flowable:assignee="jefe_docente">
+      <bpmn:incoming>Flow_1topamj</bpmn:incoming>
+      <bpmn:outgoing>Flow_0lscijk</bpmn:outgoing>
+    </bpmn:userTask>
 
-        <endEvent id="fin_rechazado" name="Fin Rechazado por Viabilidad"/>
-        <endEvent id="fin_acuerdo_rechazado" name="Fin Acuerdo Rechazado"/>
-        <endEvent id="fin_cancelado" name="Fin Curso Cancelado"/>
-        <endEvent id="fin_aprobado" name="Fin Curso Aprobado y Preparado"/>
-    </process>
-</definitions>
+    <bpmn:intermediateCatchEvent id="Fecha" name="Fecha programada">
+      <bpmn:incoming>Flow_0lscijk</bpmn:incoming>
+      <bpmn:outgoing>FechaDictar</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Def_Fecha">
+        <bpmn:timeDate xsi:type="bpmn:tFormalExpression">${fechaCurso}</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+
+    <bpmn:userTask id="Dictar" name="Desarrollar curso" flowable:assignee="${docenteSeleccionado}">
+      <bpmn:incoming>FechaDictar</bpmn:incoming>
+      <bpmn:outgoing>Flow_1sdjeh6</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:userTask id="Informe" name="Elaborar informe de resultados" flowable:assignee="jefe_docente">
+      <bpmn:incoming>Flow_1sdjeh6</bpmn:incoming>
+      <bpmn:outgoing>InformeEnviar</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:userTask id="EnviarInforme" name="Enviar informe a empresa y Archivar expediente" flowable:assignee="jefe_admin">
+      <bpmn:incoming>InformeEnviar</bpmn:incoming>
+      <bpmn:outgoing>InformeArchivar</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:endEvent id="Fin" name="Liberar recursos. Curso finalizado">
+      <bpmn:incoming>InformeArchivar</bpmn:incoming>
+      <bpmn:compensateEventDefinition id="CompensateEventDefinition_1klq9n1" />
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_0g8vm9l" sourceRef="Inicio" targetRef="Activity_1xw400l" />
+    <bpmn:sequenceFlow id="Flow_0kbnm1d" sourceRef="Activity_1xw400l" targetRef="Gateway_10gftrn" />
+    <bpmn:sequenceFlow id="Flow_0k38d9g" name="si" sourceRef="Gateway_10gftrn" targetRef="Propuesta">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${esViable == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0w8xn3l" name="no" sourceRef="Gateway_10gftrn" targetRef="Activity_0iibzwu">
+      <bpmn:extensionElements>
+        <flowable:executionListener event="take" expression="${execution.setVariable('resultadoProceso', 'NO_VIABLE')}" />
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${esViable == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_00ve97r" sourceRef="Activity_0iibzwu" targetRef="Event_18edb9q" />
+    <bpmn:sequenceFlow id="main2" sourceRef="Propuesta" targetRef="Enviar" />
+    <bpmn:sequenceFlow id="Flow_0upbxn5" sourceRef="Revisar" targetRef="Enviar" />
+    <bpmn:sequenceFlow id="main3" sourceRef="Enviar" targetRef="Esperar" />
+    <bpmn:sequenceFlow id="wait0" sourceRef="Esperar" targetRef="Aceptar" />
+    <bpmn:sequenceFlow id="wait1" sourceRef="Esperar" targetRef="Rechazar" />
+    <bpmn:sequenceFlow id="wait2" sourceRef="Esperar" targetRef="Modificar" />
+    <bpmn:sequenceFlow id="wait3" sourceRef="Esperar" targetRef="Plazo" />
+    <bpmn:sequenceFlow id="ModificarProp" sourceRef="Modificar" targetRef="Revisar" />
+    <bpmn:sequenceFlow id="PlazoLimite" sourceRef="Plazo" targetRef="Limite" />
+    <bpmn:sequenceFlow id="OtroRecord" name="No" sourceRef="Limite" targetRef="Recordatorio">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${recordatorios &lt; 2}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="VolverEsperar" sourceRef="Recordatorio" targetRef="Esperar" />
+    <bpmn:sequenceFlow id="SinRespuesta" name="Si" sourceRef="Limite" targetRef="Archivar">
+      <bpmn:extensionElements>
+        <flowable:executionListener event="take" expression="${execution.setVariable('resultadoProceso', 'CERRADO_SIN_RESPUESTA')}" />
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${recordatorios &gt;= 2}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Rechazado" sourceRef="Rechazar" targetRef="Archivar">
+      <bpmn:extensionElements>
+        <flowable:executionListener event="take" expression="${execution.setVariable('resultadoProceso', 'RECHAZADO')}" />
+      </bpmn:extensionElements>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="CerrarSolicitud" sourceRef="Archivar" targetRef="FinSinCurso" />
+    <bpmn:sequenceFlow id="Flow_05hw5hu" sourceRef="Aceptar" targetRef="Activity_1eg7zcl" />
+    <bpmn:sequenceFlow id="Flow_1ffpwga" sourceRef="Activity_1eg7zcl" targetRef="Preparar" />
+    <bpmn:sequenceFlow id="Flow_1ymw5qe" sourceRef="Event_0farfur" targetRef="Activity_12e0et1">
+      <bpmn:extensionElements>
+        <flowable:executionListener event="take" expression="${execution.setVariable('resultadoProceso', 'CANCELADO')}" />
+      </bpmn:extensionElements>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_175t1j3" sourceRef="Activity_12e0et1" targetRef="Event_0w2kitf" />
+    <bpmn:sequenceFlow id="Preparado" sourceRef="Preparar" targetRef="Confirmar" />
+    <bpmn:sequenceFlow id="Flow_1topamj" sourceRef="Confirmar" targetRef="Activity_1018bdz" />
+    <bpmn:sequenceFlow id="Flow_0lscijk" sourceRef="Activity_1018bdz" targetRef="Fecha" />
+    <bpmn:sequenceFlow id="FechaDictar" sourceRef="Fecha" targetRef="Dictar" />
+    <bpmn:sequenceFlow id="Flow_1sdjeh6" sourceRef="Dictar" targetRef="Informe" />
+    <bpmn:sequenceFlow id="InformeEnviar" sourceRef="Informe" targetRef="EnviarInforme" />
+    <bpmn:sequenceFlow id="InformeArchivar" sourceRef="EnviarInforme" targetRef="Fin">
+      <bpmn:extensionElements>
+        <flowable:executionListener event="take" expression="${execution.setVariable('resultadoProceso', 'FINALIZADO')}" />
+      </bpmn:extensionElements>
+    </bpmn:sequenceFlow>
+  </bpmn:process>
+</bpmn:definitions>
