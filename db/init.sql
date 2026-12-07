@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS cursos (
     programa TEXT,
     presupuesto NUMERIC(12, 2) CHECK (presupuesto >= 0),
     fechas TEXT,
-    informe_resultados TEXT,
+    informe_resultados TEXT
 );
 
 CREATE TABLE IF NOT EXISTS propuestas (
