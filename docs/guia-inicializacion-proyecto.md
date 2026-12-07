@@ -121,3 +121,4 @@ sudo docker logs -f --tail 50 flowable-persistente
 sudo docker ps
 ```
 Si hay contenedores viejos corriendo, bajarlos con `sudo docker compose down`.
+
