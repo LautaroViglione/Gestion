@@ -1,49 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
-             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
-             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
-             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
-             xmlns:flowable="http://flowable.org/dmn"
-             id="def_viabilidad_curso"
-             name="Definicion Viabilidad Curso"
+             id="Definition_Viabilidad"
+             name="Evaluar Viabilidad"
              namespace="http://www.flowable.org/dmn">
-
-    <decision id="viabilidad_curso" name="Evaluar Viabilidad de Curso">
-        <decisionTable id="tabla_viabilidad_curso" hitPolicy="FIRST">
-            <input id="input_cupo_estimado" label="Cupo Estimado">
-                <inputExpression id="expr_cupo_estimado" typeRef="number">
-                    <text>cupo_estimado</text>
-                </inputExpression>
-            </input>
-            <input id="input_duracion_horas" label="Duracion en Horas">
-                <inputExpression id="expr_duracion_horas" typeRef="number">
-                    <text>duracion_horas</text>
-                </inputExpression>
-            </input>
-
-            <output id="output_viable" label="Viable" name="viable" typeRef="boolean"/>
-            <output id="output_motivo" label="Motivo Viabilidad" name="motivo_viabilidad" typeRef="string"/>
-
-            <rule id="regla_cupo_insuficiente">
-                <inputEntry id="ie_cupo_1"><text><![CDATA[< 10]]></text></inputEntry>
-                <inputEntry id="ie_horas_1"><text><![CDATA[-]]></text></inputEntry>
-                <outputEntry id="oe_viable_1"><text><![CDATA[false]]></text></outputEntry>
-                <outputEntry id="oe_motivo_1"><text><![CDATA["Cupo estimado insuficiente (minimo 10 inscriptos)"]]></text></outputEntry>
-            </rule>
-
-            <rule id="regla_horas_insuficientes">
-                <inputEntry id="ie_cupo_2"><text><![CDATA[-]]></text></inputEntry>
-                <inputEntry id="ie_horas_2"><text><![CDATA[< 8]]></text></inputEntry>
-                <outputEntry id="oe_viable_2"><text><![CDATA[false]]></text></outputEntry>
-                <outputEntry id="oe_motivo_2"><text><![CDATA["Carga horaria insuficiente (minimo 8 horas)"]]></text></outputEntry>
-            </rule>
-
-            <rule id="regla_viable_ok">
-                <inputEntry id="ie_cupo_3"><text><![CDATA[-]]></text></inputEntry>
-                <inputEntry id="ie_horas_3"><text><![CDATA[-]]></text></inputEntry>
-                <outputEntry id="oe_viable_3"><text><![CDATA[true]]></text></outputEntry>
-                <outputEntry id="oe_motivo_3"><text><![CDATA["Propuesta viable"]]></text></outputEntry>
-            </rule>
-        </decisionTable>
-    </decision>
+  <decision id="viabilidad_curso" name="Regla de Viabilidad">
+    <decisionTable id="decisionTable_viabilidad" hitPolicy="FIRST">
+      <input id="input_1" label="Cursos Activos">
+        <inputExpression id="inputExpression_1" typeRef="number">
+          <text>cantidadCursosActivos</text>
+        </inputExpression>
+      </input>
+      <output id="output_1" label="Es Viable" name="esViable" typeRef="boolean" />
+      <rule id="rule_1">
+        <inputEntry id="ie_1"><text>&lt; 5</text></inputEntry>
+        <outputEntry id="oe_1"><text>true</text></outputEntry>
+      </rule>
+      <rule id="rule_2">
+        <inputEntry id="ie_2"><text>&gt;= 5</text></inputEntry>
+        <outputEntry id="oe_2"><text>false</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
 </definitions>

@@ -11,7 +11,7 @@ import org.flowable.task.service.delegate.DelegateTask;
 
 public class AsignarTarea implements TaskListener {
     private static final long serialVersionUID = 1L;
-    public static final String GRUPO_ADMIN = "Administracion";
+    public static final String GRUPO_ADMIN = "administracion";
 
     @Override
     public void notify(DelegateTask task) {

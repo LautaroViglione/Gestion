@@ -20,20 +20,21 @@ public class HabilitarAccesoEmpresaDelegate implements JavaDelegate {
 
         try (Connection conn = DriverManager.getConnection(url, user, pass);
              PreparedStatement q = conn.prepareStatement(
-                     "SELECT e.id, e.cuit FROM cursos c JOIN empresas e ON c.empresa_id = e.id WHERE c.process_instance_id = ?")) {
+                     "SELECT e.id, e.usuario FROM cursos c JOIN empresas e ON c.empresa_id = e.id WHERE c.process_instance_id = ?")) {
             q.setString(1, instanceId);
             try (ResultSet rs = q.executeQuery()) {
                 if (rs.next()) {
                     int empresaId = rs.getInt("id");
-                    String cuit = rs.getString("cuit").replaceAll("[^0-9]", "");
-                    try (PreparedStatement ins = conn.prepareStatement(
-                            "INSERT INTO cuentas_empresa (empresa_id, username, password_hash) VALUES (?, ?, ?) ON CONFLICT (empresa_id) DO NOTHING")) {
-                        ins.setInt(1, empresaId);
-                        ins.setString(2, "emp_" + cuit);
-                        ins.setString(3, "1234");
-                        ins.executeUpdate();
+                    String usuarioActual = rs.getString("usuario");
+                    String usuarioFinal = (usuarioActual != null && !usuarioActual.isBlank())
+                            ? usuarioActual : ("emp_" + empresaId);
+                    try (PreparedStatement upd = conn.prepareStatement(
+                            "UPDATE empresas SET usuario = COALESCE(usuario, ?), clave_hash = COALESCE(clave_hash, '1234') WHERE id = ?")) {
+                        upd.setString(1, usuarioFinal);
+                        upd.setInt(2, empresaId);
+                        upd.executeUpdate();
                     }
-                    execution.setVariable("usuarioEmpresa", "emp_" + cuit);
+                    execution.setVariable("usuarioEmpresa", usuarioFinal);
                 }
             }
         } catch (Exception e) {
