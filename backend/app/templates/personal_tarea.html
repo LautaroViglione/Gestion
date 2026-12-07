@@ -106,6 +106,35 @@
       </button>
     </form>
 
+  {% elif key == "Activity_1018bdz" %}
+    <form method="post" action="/personal/tareas/{{ tarea.id }}/completar">
+      <div class="form-group">
+        <label for="docente_seleccionado">Docente que desarrollará el curso</label>
+        <select id="docente_seleccionado" name="docente_seleccionado" required>
+          <option value="">-- Seleccionar docente --</option>
+          {% for d in docentes %}
+            <option value="{{ d.id }}">{{ d.firstName }} {{ d.lastName }} ({{ d.id }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn" type="submit">Asignar docente y continuar</button>
+    </form>
+
+  {% elif key == "Dictar" %}
+    <form method="post" action="/personal/tareas/{{ tarea.id }}/completar">
+      <p>Una vez finalizado el dictado del curso, confirmá su finalización para pasar a la elaboración del informe.</p>
+      <button class="btn" type="submit">Registrar finalización del dictado</button>
+    </form>
+
+  {% elif key == "Informe" %}
+    <form method="post" action="/personal/tareas/{{ tarea.id }}/completar">
+      <div class="form-group">
+        <label for="informe_resultados">Informe de resultados del curso</label>
+        <textarea id="informe_resultados" name="informe_resultados" rows="6" required placeholder="Resumen del dictado, asistencia, evaluación y observaciones...">{{ (curso and curso.informe_resultados) or "" }}</textarea>
+      </div>
+      <button class="btn" type="submit">Guardar informe de resultados</button>
+    </form>
+
   {% else %}
     <form method="post" action="/personal/tareas/{{ tarea.id }}/completar">
       <p class="muted">Esta tarea no requiere campos adicionales en esta pantalla.</p>

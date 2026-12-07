@@ -335,6 +335,21 @@ def obtener_curso_por_id(curso_id: int) -> dict | None:
         return dict(row) if row else None
 
 
+def guardar_informe_curso(curso_id: int, informe_resultados: str) -> None:
+    """Guarda el informe de resultados elaborado por el jefe docente en la tabla cursos."""
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                """
+                UPDATE cursos
+                SET informe_resultados = :informe
+                WHERE id = :curso_id
+                """
+            ),
+            {"informe": informe_resultados.strip(), "curso_id": curso_id},
+        )
+
+
 def guardar_propuesta_curso(
     curso_id: int,
     programa: str,
@@ -401,3 +416,6 @@ def obtener_ultima_propuesta(curso_id: int) -> dict | None:
             {"curso_id": curso_id},
         ).mappings().first()
         return dict(row) if row else None
+
+
+
