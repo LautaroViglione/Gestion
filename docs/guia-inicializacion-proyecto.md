@@ -143,3 +143,51 @@ Desde la raíz Gestion/ (con Docker y Flowable levantados):
    mineria-procesos/.venv/bin/pip install -r mineria-procesos/requirements.txt
    mineria-procesos/.venv/bin/python mineria-procesos/exportar_logs_flowable.py
    mineria-procesos/.venv/bin/python mineria-procesos/analizar_procesos_pm4py.py
+
+
+## 6. Resetear el entorno desde cero
+
+Sirve para dejar Flowable y la base `institucion` como recién instalados (por ejemplo, si quedaron apps, modelos o despliegues viejos del Modeler). Solo afecta a **tu** entorno local: cada integrante tiene su propio Docker y su propio volumen.
+
+### Qué se pierde
+* Todo lo de Flowable: apps y modelos del Modeler, despliegues, instancias, historia, usuarios y grupos.
+* Todo lo de la base `institucion`: empresas, cursos, propuestas y credenciales de empresa.
+
+El repositorio no se toca (BPMN, DMN, código, `.env`, el `.jar` de las extensiones y el venv del backend). Si tenés un modelo que existe **solo** en el Modeler y no en el repo, descargá su XML antes de resetear.
+
+### Procedimiento (desde `Gestion/`)
+
+1. Detener el backend (Ctrl+C en su terminal) y borrar contenedores **y volumen de datos**:
+   ```bash
+   sudo docker compose down -v
+   ```
+   El `-v` es lo que borra la base. Sin él, los datos se conservan.
+
+2. Volver a levantar todo, con **una** de estas dos opciones:
+
+   **a) Con el script (recomendado):**
+   ```bash
+   demo/0_iniciar_todo.sh
+   ```
+   Levanta Docker, inicializa `institucion`, crea los usuarios del personal, despliega el BPMN y el DMN del repo y arranca el backend. Con `--demo` carga además los datos de demostración.
+
+   **b) A mano:**
+   ```bash
+   sudo docker compose up -d
+   sudo docker exec -i flowable-postgres psql -U flowable -f - < db/init.sql
+   bash motor-flowable/idm/crear_usuarios.sh
+   bash motor-flowable/bpmn/deploy.sh
+   cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000
+   ```
+   (Esperá ~30 segundos tras el `up -d` a que Flowable termine de arrancar antes de correr `crear_usuarios.sh` y `deploy.sh`. El primer arranque tarda más porque Flowable crea sus tablas.)
+
+3. (Opcional) Cargar los datos de demostración: `demo/1_cargar_datos.sh`.
+
+### El proceso se despliega por REST, no desde el Modeler
+No hace falta crear una app ni publicar nada en el Modeler: `deploy.sh` sube el BPMN y el DMN del repo directo al motor. Mantené esa única vía. Si publicás desde el Modeler **y** desplegás por REST, la versión más reciente pisa a la otra y terminan conviviendo dos modelos distintos.
+
+Si modificás `motor-flowable/bpmn/modelo.bpmn20.xml` o el DMN, volvé a desplegar con:
+```bash
+bash motor-flowable/bpmn/deploy.sh      # o: demo/0_iniciar_todo.sh --redeploy
+```
+Las instancias ya creadas siguen con la versión con la que nacieron; las nuevas usan la última.
