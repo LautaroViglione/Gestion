@@ -24,8 +24,18 @@ CREATE TABLE IF NOT EXISTS cursos (
     programa TEXT,
     presupuesto NUMERIC(12, 2) CHECK (presupuesto >= 0),
     fechas TEXT,
-    informe_resultados TEXT
+    informe_resultados TEXT,
+    estado TEXT CHECK (estado IN ('FINALIZADO','CANCELADO','RECHAZADO','CERRADO_SIN_RESPUESTA','NO_VIABLE'))
 );
+
+ALTER TABLE cursos ADD COLUMN IF NOT EXISTS estado TEXT;
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'cursos_estado_check') THEN
+        ALTER TABLE cursos ADD CONSTRAINT cursos_estado_check
+            CHECK (estado IN ('FINALIZADO','CANCELADO','RECHAZADO','CERRADO_SIN_RESPUESTA','NO_VIABLE'));
+    END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS propuestas (
     id SERIAL PRIMARY KEY,

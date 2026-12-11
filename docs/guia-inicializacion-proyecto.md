@@ -138,12 +138,6 @@ Desde la raíz Gestion/ (con Docker y Flowable levantados):
 3. Consultas históricas (4.3.1, 4.3.2 y 4.3.3):
    backend/.venv/bin/python consultas-historicas/consultas.py --json
 
-4. Minería de procesos (exportación CSV/XES y análisis con PM4Py):
-   python3 -m venv mineria-procesos/.venv
-   mineria-procesos/.venv/bin/pip install -r mineria-procesos/requirements.txt
-   mineria-procesos/.venv/bin/python mineria-procesos/exportar_logs_flowable.py
-   mineria-procesos/.venv/bin/python mineria-procesos/analizar_procesos_pm4py.py
-
 
 ## 6. Resetear el entorno desde cero
 
