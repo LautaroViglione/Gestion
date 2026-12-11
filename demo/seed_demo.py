@@ -97,9 +97,18 @@ def chequear_entorno(c: httpx.Client) -> None:
 
 
 def activas(c: httpx.Client) -> int:
-    r = c.get("/runtime/process-instances", params={"processDefinitionKey": "modelo_gestion", "size": 1})
+    r = c.get("/runtime/process-instances", params={"processDefinitionKey": "modelo_gestion", "size": 1000})
     r.raise_for_status()
-    return int(r.json()["total"])
+    ids_activas = {inst["id"] for inst in r.json().get("data", []) if inst.get("id")}
+    if not ids_activas:
+        return 0
+    h = c.get(
+        "/history/historic-activity-instances",
+        params={"activityId": "Activity_1eg7zcl", "finished": "true", "size": 1000},
+    )
+    h.raise_for_status()
+    ids_habilitadas = {a["processInstanceId"] for a in h.json().get("data", []) if a.get("processInstanceId")}
+    return len(ids_activas & ids_habilitadas)
 
 
 def esperar_tarea(c: httpx.Client, pid: str, key: str, timeout: int = 60) -> dict:

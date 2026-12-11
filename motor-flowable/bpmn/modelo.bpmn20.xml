@@ -122,6 +122,9 @@
     </bpmn:serviceTask>
 
     <bpmn:subProcess id="Preparar" name="Preparar curso">
+      <bpmn:extensionElements>
+        <flowable:executionListener event="start" expression="${execution.setVariable('cancelado', false)}" />
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_1ffpwga</bpmn:incoming>
       <bpmn:outgoing>Preparado</bpmn:outgoing>
 
@@ -234,24 +237,75 @@
       <bpmn:sequenceFlow id="s11" sourceRef="OrFin" targetRef="ParFin" />
       <bpmn:sequenceFlow id="s12" sourceRef="ParFin" targetRef="SubFin" />
 
+      <bpmn:subProcess id="Sub_Cancelar" name="Cancelar" triggeredByEvent="true">
+        <bpmn:startEvent id="Evt_InicioCancelar" name="Recibir Cancelacion" isInterrupting="true">
+          <bpmn:outgoing>Flow_Canc_1</bpmn:outgoing>
+          <bpmn:messageEventDefinition id="MsgDef_Cancelar" messageRef="Msg_cancel" />
+        </bpmn:startEvent>
+        <bpmn:intermediateThrowEvent id="Evt_CompAula" name="Compensar Aula">
+          <bpmn:incoming>Flow_Canc_1</bpmn:incoming>
+          <bpmn:outgoing>Flow_Canc_2</bpmn:outgoing>
+          <bpmn:compensateEventDefinition id="CompDef_Aula" activityRef="Aula" />
+        </bpmn:intermediateThrowEvent>
+        <bpmn:intermediateThrowEvent id="Evt_CompVirtual" name="Compensar Aula Virtual">
+          <bpmn:incoming>Flow_Canc_2</bpmn:incoming>
+          <bpmn:outgoing>Flow_Canc_3</bpmn:outgoing>
+          <bpmn:compensateEventDefinition id="CompDef_Virtual" activityRef="Virtual" />
+        </bpmn:intermediateThrowEvent>
+        <bpmn:intermediateThrowEvent id="Evt_CompEquipo" name="Compensar Equipamiento">
+          <bpmn:incoming>Flow_Canc_3</bpmn:incoming>
+          <bpmn:outgoing>Flow_Canc_4</bpmn:outgoing>
+          <bpmn:compensateEventDefinition id="CompDef_Equipo" activityRef="Equipo" />
+        </bpmn:intermediateThrowEvent>
+        <bpmn:userTask id="Task_PausaCancelar" name="Tarea Prueba" flowable:candidateGroups="administracion">
+          <bpmn:incoming>Flow_Canc_4</bpmn:incoming>
+          <bpmn:outgoing>Flow_Canc_5</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:endEvent id="Evt_FinCancelar">
+          <bpmn:incoming>Flow_Canc_5</bpmn:incoming>
+        </bpmn:endEvent>
+        <bpmn:sequenceFlow id="Flow_Canc_1" sourceRef="Evt_InicioCancelar" targetRef="Evt_CompAula" />
+        <bpmn:sequenceFlow id="Flow_Canc_2" sourceRef="Evt_CompAula" targetRef="Evt_CompVirtual" />
+        <bpmn:sequenceFlow id="Flow_Canc_3" sourceRef="Evt_CompVirtual" targetRef="Evt_CompEquipo" />
+        <bpmn:sequenceFlow id="Flow_Canc_4" sourceRef="Evt_CompEquipo" targetRef="Task_PausaCancelar" />
+        <bpmn:sequenceFlow id="Flow_Canc_5" sourceRef="Task_PausaCancelar" targetRef="Evt_FinCancelar">
+          <bpmn:extensionElements>
+            <flowable:executionListener event="take" expression="${execution.setVariable('cancelado', true)}" />
+          </bpmn:extensionElements>
+        </bpmn:sequenceFlow>
+      </bpmn:subProcess>
+
       <bpmn:association id="Association_1fh67xn" associationDirection="One" sourceRef="Event_0rm0c02" targetRef="Activity_16zz91p" />
       <bpmn:association id="Association_0f6fnvw" associationDirection="One" sourceRef="Event_1gsyqer" targetRef="Activity_02hrooc" />
       <bpmn:association id="Association_0oqohax" associationDirection="One" sourceRef="Event_1ypcc1j" targetRef="Activity_1m08pcl" />
     </bpmn:subProcess>
 
-    <bpmn:boundaryEvent id="Event_0farfur" name="Recibir Cancelacion" attachedToRef="Preparar">
-      <bpmn:outgoing>Flow_099pqle</bpmn:outgoing>
-      <bpmn:messageEventDefinition id="MessageEventDefinition_1avzsle" messageRef="Msg_cancel" />
+    <bpmn:boundaryEvent id="Evt_ErrorSinAulas" name="Sin aulas disponibles" attachedToRef="Preparar">
+      <bpmn:outgoing>Flow_SinAulas_1</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrDef_SinAulas" errorRef="Err_SinAulas" />
     </bpmn:boundaryEvent>
-    <bpmn:intermediateThrowEvent id="Event_1rvo4k6" name="Compensar recursos">
-      <bpmn:incoming>Flow_099pqle</bpmn:incoming>
-      <bpmn:outgoing>Flow_1ymw5qe</bpmn:outgoing>
-      <bpmn:compensateEventDefinition id="CompensateEventDefinition_0vae6de" />
-    </bpmn:intermediateThrowEvent>
-    <bpmn:sequenceFlow id="Flow_099pqle" sourceRef="Event_0farfur" targetRef="Event_1rvo4k6" />
+    <bpmn:serviceTask id="Activity_NotificarSinAulas" name="Notificar falta de aulas" flowable:class="curso.flowable.NotificacionSimpleDelegate">
+      <bpmn:incoming>Flow_SinAulas_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_SinAulas_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Event_FinSinAulas" name="Cerrado por falta de aulas">
+      <bpmn:incoming>Flow_SinAulas_2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_SinAulas_1" sourceRef="Evt_ErrorSinAulas" targetRef="Activity_NotificarSinAulas">
+      <bpmn:extensionElements>
+        <flowable:executionListener event="take" expression="${execution.setVariable('resultadoProceso', 'CANCELADO')}" />
+      </bpmn:extensionElements>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_SinAulas_2" sourceRef="Activity_NotificarSinAulas" targetRef="Event_FinSinAulas" />
+
+    <bpmn:exclusiveGateway id="Gw_PostPreparar" name="Cancelado?" default="Flow_NormalConfirmar">
+      <bpmn:incoming>Preparado</bpmn:incoming>
+      <bpmn:outgoing>Flow_SiCancelado</bpmn:outgoing>
+      <bpmn:outgoing>Flow_NormalConfirmar</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
 
     <bpmn:serviceTask id="Activity_12e0et1" name="Notificar Cierre" flowable:class="curso.flowable.NotificacionSimpleDelegate">
-      <bpmn:incoming>Flow_1ymw5qe</bpmn:incoming>
+      <bpmn:incoming>Flow_SiCancelado</bpmn:incoming>
       <bpmn:outgoing>Flow_175t1j3</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:endEvent id="Event_0w2kitf">
@@ -259,7 +313,7 @@
     </bpmn:endEvent>
 
     <bpmn:serviceTask id="Confirmar" name="Enviar confirmacion" flowable:class="curso.flowable.NotificacionSimpleDelegate">
-      <bpmn:incoming>Preparado</bpmn:incoming>
+      <bpmn:incoming>Flow_NormalConfirmar</bpmn:incoming>
       <bpmn:outgoing>Flow_1topamj</bpmn:outgoing>
     </bpmn:serviceTask>
 
@@ -335,13 +389,15 @@
     <bpmn:sequenceFlow id="CerrarSolicitud" sourceRef="Archivar" targetRef="FinSinCurso" />
     <bpmn:sequenceFlow id="Flow_05hw5hu" sourceRef="Aceptar" targetRef="Activity_1eg7zcl" />
     <bpmn:sequenceFlow id="Flow_1ffpwga" sourceRef="Activity_1eg7zcl" targetRef="Preparar" />
-    <bpmn:sequenceFlow id="Flow_1ymw5qe" sourceRef="Event_0farfur" targetRef="Activity_12e0et1">
+    <bpmn:sequenceFlow id="Preparado" sourceRef="Preparar" targetRef="Gw_PostPreparar" />
+    <bpmn:sequenceFlow id="Flow_SiCancelado" name="Si" sourceRef="Gw_PostPreparar" targetRef="Activity_12e0et1">
       <bpmn:extensionElements>
         <flowable:executionListener event="take" expression="${execution.setVariable('resultadoProceso', 'CANCELADO')}" />
       </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${cancelado == true}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_NormalConfirmar" name="No" sourceRef="Gw_PostPreparar" targetRef="Confirmar" />
     <bpmn:sequenceFlow id="Flow_175t1j3" sourceRef="Activity_12e0et1" targetRef="Event_0w2kitf" />
-    <bpmn:sequenceFlow id="Preparado" sourceRef="Preparar" targetRef="Confirmar" />
     <bpmn:sequenceFlow id="Flow_1topamj" sourceRef="Confirmar" targetRef="Activity_1018bdz" />
     <bpmn:sequenceFlow id="Flow_0lscijk" sourceRef="Activity_1018bdz" targetRef="Fecha" />
     <bpmn:sequenceFlow id="FechaDictar" sourceRef="Fecha" targetRef="Dictar" />
