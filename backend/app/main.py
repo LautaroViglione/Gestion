@@ -22,7 +22,7 @@ from app.database import (
     verificar_conexion_bd,
     vincular_process_instance,
 )
-from app.pdf_utils import generar_pdf_propuesta
+from app.pdf_utils import generar_pdf_informe, generar_pdf_propuesta
 from app.flowable_client import (
     autenticar_personal_idm,
     cancelar_curso_en_flowable,
@@ -99,6 +99,8 @@ def crear_propuesta(datos: PropuestaIn):
             curso_id=ids["curso_id"],
             propuesta_id=ids["propuesta_id"],
             empresa_id=ids["empresa_id"],
+            nombre_curso=datos.curso_nombre,
+            empresa=datos.empresa_nombre,
         )
         vincular_process_instance(ids["curso_id"], instancia["id"])
         return {
@@ -203,6 +205,8 @@ def _procesar_solicitud_publica(datos: SolicitudPublicaIn) -> dict:
             duracion_horas=0,
             curso_id=curso_id,
             empresa_id=empresa_id,
+            nombre_curso=datos.curso_nombre,
+            empresa=datos.empresa_nombre,
         ),
     )
     estado = obtener_estado_instancia(res["process_instance_id"])
@@ -699,6 +703,25 @@ def get_propuesta_pdf(request: Request, curso_id: int):
 
     pdf_bytes = generar_pdf_propuesta(curso, propuesta)
     filename = f"propuesta_curso_{curso_id}_v{propuesta['version']}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{filename}"'},
+    )
+
+
+@app.get("/personal/cursos/{curso_id}/informe.pdf")
+def get_informe_pdf(request: Request, curso_id: int):
+    sesion = _requerir_personal(request)
+    if not sesion:
+        return RedirectResponse(url="/personal/login", status_code=303)
+
+    curso = obtener_curso_por_id(curso_id)
+    if not curso or not curso.get("informe_resultados"):
+        raise HTTPException(status_code=404, detail="No existe informe de resultados para este curso.")
+
+    pdf_bytes = generar_pdf_informe(curso, curso["informe_resultados"])
+    filename = f"informe_curso_{curso_id}.pdf"
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
