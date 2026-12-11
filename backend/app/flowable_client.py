@@ -138,6 +138,8 @@ def iniciar_proceso_curso(
     curso_id: int | None = None,
     propuesta_id: int | None = None,
     empresa_id: int | None = None,
+    nombre_curso: str | None = None,
+    empresa: str | None = None,
 ) -> dict:
     variables = [
         {"name": "cupo_estimado", "value": cupo_estimado},
@@ -150,6 +152,10 @@ def iniciar_proceso_curso(
         variables.append({"name": "propuesta_id", "value": propuesta_id})
     if empresa_id is not None:
         variables.append({"name": "empresa_id", "value": empresa_id})
+    if nombre_curso:
+        variables.append({"name": "nombreCurso", "value": nombre_curso})
+    if empresa:
+        variables.append({"name": "empresa", "value": empresa})
 
     payload = {
         "processDefinitionKey": "modelo_gestion",
@@ -251,7 +257,7 @@ def cancelar_curso_en_flowable(process_instance_id: str) -> dict:
             )
 
         exec_id = ejecuciones[0]["id"]
-        disparo = client.post(
+        disparo = client.put(
             f"{FLOWABLE_REST_URL}/runtime/executions/{exec_id}",
             auth=AUTH,
             json={
@@ -261,6 +267,17 @@ def cancelar_curso_en_flowable(process_instance_id: str) -> dict:
         )
         disparo.raise_for_status()
         return {"process_instance_id": process_instance_id, "cancelacion_enviada": True}
+
+
+ACTIVIDADES_PREPARACION_LABELS = {
+    "Nomina": "Recibir nómina",
+    "Lista": "Confeccionar lista definitiva",
+    "Material": "Preparar materiales",
+    "Activity_12i2hpf": "Evaluar Recursos",
+    "Aula": "Reservar aula",
+    "Virtual": "Solicitar Aula Virtual",
+    "Equipo": "Contratar equipamiento",
+}
 
 
 def _vars_a_dict(variables: list[dict] | None) -> dict:
@@ -332,16 +349,18 @@ def obtener_estado_detallado_curso(process_instance_id: str) -> dict:
             estado = "en elaboración del informe"
         elif any(k.lower() in ("dictar", "desarrollar") or "desarrollar" in k.lower() for k in todas_activas):
             estado = "en desarrollo"
-        elif any(k.lower() in ("fecha", "espera", "inicio") or "espera" in k.lower() for k in act_ids) and not tareas:
+        elif any(k in ("Activity_1018bdz", "Fecha", "Confirmar") or "espera" in k.lower() for k in todas_activas):
             estado = "confirmado y pendiente de inicio"
         else:
             estado = "en preparación"
 
         actividades_preparacion = []
         if estado == "en preparación":
-            actividades_preparacion = nombres_tareas
-            if not actividades_preparacion and act_ids:
-                actividades_preparacion = sorted(act_ids)
+            actividades_preparacion = [
+                ACTIVIDADES_PREPARACION_LABELS[k]
+                for k in sorted(todas_activas)
+                if k in ACTIVIDADES_PREPARACION_LABELS
+            ]
 
         return {
             "habilitado": True,

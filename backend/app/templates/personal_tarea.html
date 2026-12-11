@@ -38,12 +38,12 @@
 
   {% elif key == "Lista" %}
     <form method="post" action="/personal/tareas/{{ tarea.id }}/completar">
-      {% if variables.nomina %}
-        <p><strong>Nómina recibida:</strong> {{ variables.nomina }}</p>
+      {% if variables.nominaParticipantes %}
+        <p><strong>Nómina recibida:</strong> {{ variables.nominaParticipantes }}</p>
       {% endif %}
       <div class="form-group">
         <label for="lista_definitiva">Lista definitiva de participantes</label>
-        <textarea id="lista_definitiva" name="lista_definitiva" rows="4" required placeholder="Ingresá o confirmá los participantes definitivos...">{{ variables.nomina or "" }}</textarea>
+        <textarea id="lista_definitiva" name="lista_definitiva" rows="4" required placeholder="Ingresá o confirmá los participantes definitivos...">{{ variables.nominaParticipantes or "" }}</textarea>
       </div>
       <button class="btn" type="submit">Confirmar lista definitiva</button>
     </form>
@@ -67,6 +67,9 @@
     <div class="card" style="background: #f8fafc; margin-bottom: 1rem;">
       <h3>Informe de resultados</h3>
       <p>{{ (curso and curso.informe_resultados) or variables.informeResultados or "Sin informe cargado en BD (ver adjunto en Flowable UI)." }}</p>
+      {% if curso and curso.informe_resultados %}
+        <p><a href="/personal/cursos/{{ curso.id }}/informe.pdf" target="_blank"><strong>Descargar informe en PDF</strong></a></p>
+      {% endif %}
     </div>
     <form method="post" action="/personal/tareas/{{ tarea.id }}/completar">
       <button class="btn" type="submit">Enviar informe a empresa y archivar expediente</button>
